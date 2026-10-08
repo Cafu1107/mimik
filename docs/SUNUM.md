@@ -64,7 +64,7 @@ Benzer açık kaynak projeler de var (örneğin Google'ın Project Gameface'i). 
 
 **Veri nereye gidiyor?** Hiçbir yere. Uygulamanın içerik güvenlik politikası yalnızca kendi dosyalarına izin verir, ağ isteği yapılmaz.
 
-**Nasıl test ettiniz?** 46 birim testi (baş pozu, kalibrasyon, filtre, algılayıcı, tarama, ayarların bozuk veriye dayanıklılığı, çeviriler), 3 Rust testi ve sahte kamerayla uçtan uca testler. Gerçek Windows tıklamalarının `isTrusted` olarak ulaştığı doğrulandı.
+**Nasıl test ettiniz?** 46 birim testi (baş pozu, kalibrasyon, filtre, algılayıcı, tarama, ayarların bozuk veriye dayanıklılığı, çeviriler), 4 Rust testi ve sahte kamerayla uçtan uca testler. Gerçek Windows tıklamalarının `isTrusted` olarak ulaştığı doğrulandı.
 
 ## Demo günü kontrol listesi
 

@@ -66,6 +66,7 @@ MediaPipe'ın 52 blendshape değerinden 10 mimik türetilir. Göz kırpma, iki g
 ## Test
 
 - `npm test`: 46 Vitest testi (baş pozu, kalibrasyon, filtre, işaretçi, algılayıcı, bekleme ile tıklama, tarama, ayarlar, çeviriler, eylemler).
-- `cargo test`: kısayol ayrıştırıcı.
+- `cargo test`: kısayol ayrıştırıcı ve gömülü dosya denetimi.
+- `mimik.exe --verify-assets dist`: release exe'sinin içine gömülü her dosyayı çözüp `dist/` ile bayt bayt karşılaştırır (pencere açmaz). Release iş akışı kurulum dosyasını ancak bu denetim geçerse yayınlar. Geliştirme bilgisayarındaki kararsız derlemelerden kalan bozuk bir ara çıktı bir kez JS/WASM dosyalarını bozmuştu; bu denetim yakaladı.
 - `scripts/e2e/`: Chrome'un sahte kamerasıyla kamera, model, kalibrasyon hatası ve tarama akışının uçtan uca testi.
 - Masaüstü uygulamasında WebView2 uzaktan hata ayıklama ile: kamera izninin otomatik verilmesi, imlecin gerçekten taşınması, gerçek (`isTrusted`) tık/sağ tık/tekerlek olayları, kontrol kapalıyken tıklamanın reddedilmesi, overlay çizimi, temiz kapanış.

@@ -36,25 +36,10 @@ jobs:
       - run: npm test
       - run: npm run tauri build
 
-      # Server images may lack the WebView2 runtime that end users get from the installer.
-      - name: Ensure WebView2 runtime
-        shell: pwsh
-        run: |
-          $keys = @(
-            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}',
-            'HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
-          )
-          $pv = $keys | ForEach-Object { (Get-ItemProperty $_ -ErrorAction SilentlyContinue).pv } | Where-Object { $_ } | Select-Object -First 1
-          if ($pv) { "WebView2 runtime $pv present" } else {
-            "Installing WebView2 runtime"
-            Invoke-WebRequest https://go.microsoft.com/fwlink/p/?LinkId=2124703 -OutFile wv2.exe
-            Start-Process .\wv2.exe -ArgumentList '/silent', '/install' -Wait
-          }
-
-      # Every embedded frontend file must match dist/ byte for byte.
+      # Every embedded frontend file must decode to exactly dist/ (mimik.exe --verify-assets).
       - name: Verify the built app
         run: node scripts/e2e/verify-bundle.mjs
-        timeout-minutes: 8
+        timeout-minutes: 3
 
       - name: Collect installer
         shell: pwsh

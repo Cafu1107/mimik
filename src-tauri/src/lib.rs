@@ -1,5 +1,6 @@
 mod input;
 mod keys;
+mod verify;
 
 use std::sync::Mutex;
 use std::time::Duration;
@@ -325,6 +326,14 @@ fn hotkey_label(state: State<'_, HotkeyState>) -> Option<String> {
 }
 
 pub fn run() {
+    let context = tauri::generate_context!();
+    // Release self-check used by CI before publishing an installer (see verify.rs).
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(i) = args.iter().position(|a| a == "--verify-assets") {
+        let dist = args.get(i + 1).map_or("dist", String::as_str);
+        std::process::exit(verify::run(context.assets(), std::path::Path::new(dist)));
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(w) = app.get_webview_window("main") {
@@ -393,6 +402,6 @@ pub fn run() {
             bring_to_front,
             hotkey_label,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running Mimik");
 }
