@@ -47,7 +47,8 @@ jobs:
           $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           Copy-Item $setup.FullName Mimik_x64-setup.exe
           $hash = (Get-FileHash Mimik_x64-setup.exe -Algorithm SHA256).Hash.ToLower()
-          "$hash  Mimik_x64-setup.exe" | Out-File -Encoding ascii Mimik_x64-setup.exe.sha256
+          # LF line ending so `sha256sum -c` works too, not only Get-FileHash.
+          [IO.File]::WriteAllText("$PWD/Mimik_x64-setup.exe.sha256", "$hash  Mimik_x64-setup.exe`n")
           # Release notes = this version's CHANGELOG section.
           $version = "${{ env.TAG }}".TrimStart('v')
           $lines = Get-Content CHANGELOG.md
