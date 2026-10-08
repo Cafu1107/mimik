@@ -31,6 +31,8 @@ export interface Settings {
   gazeError: number | null;
   /** Eye mode: small head movements fine-tune the pointer around where the eyes look. */
   gazeFine: boolean;
+  /** Eye mode: every click teaches the model where the user was looking. */
+  gazeLearn: boolean;
   pointerMode: PointerMode;
   speed: number;
   smoothing: number;
@@ -79,6 +81,7 @@ export function defaultSettings(): Settings {
     gazeModel: null,
     gazeError: null,
     gazeFine: true,
+    gazeLearn: true,
     pointerMode: 'absolute',
     speed: 0.45,
     smoothing: 0.55,
@@ -169,6 +172,7 @@ export function loadSettings(raw: string | null): Settings {
     gazeModel: isGazeModel(s.gazeModel) ? s.gazeModel : null,
     gazeError: isGazeModel(s.gazeModel) && isNum(s.gazeError) && s.gazeError >= 0 ? s.gazeError : null,
     gazeFine: s.gazeFine !== false,
+    gazeLearn: s.gazeLearn !== false,
     pointerMode: s.pointerMode === 'joystick' ? 'joystick' : 'absolute',
     speed: unit(s.speed, d.speed),
     smoothing: unit(s.smoothing, d.smoothing),

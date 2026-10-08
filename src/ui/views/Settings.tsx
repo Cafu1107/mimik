@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { controller } from '../../engine/controller';
 import { useT } from '../../i18n';
+import { gazeData } from '../../state/gazeData';
 import { useRuntime } from '../../state/runtime';
 import { useSettings } from '../../state/settings';
 import { Segmented, Slider, Switch } from '../kit';
@@ -35,6 +36,7 @@ export function SettingsView() {
   const camera = useRuntime((r) => r.camera);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [gazeCleared, setGazeCleared] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -70,6 +72,14 @@ export function SettingsView() {
               {s.pointerSource === 'eyes' ? t('source.eyes.hint') : t('source.head.hint')}
             </span>
           </div>
+          {s.pointerSource === 'eyes' && (
+            <ToggleRow
+              label={t('settings.gazeLearn')}
+              hint={t('settings.gazeLearn.hint')}
+              checked={s.gazeLearn}
+              onChange={(v) => s.set({ gazeLearn: v })}
+            />
+          )}
           {s.pointerSource === 'eyes' && (
             <ToggleRow
               label={t('settings.gazeFine')}
@@ -215,6 +225,7 @@ export function SettingsView() {
                   className="btn btn-danger"
                   onClick={() => {
                     void controller.stopControl();
+                    gazeData.reset();
                     s.reset();
                     setConfirmReset(false);
                   }}
@@ -227,12 +238,24 @@ export function SettingsView() {
               </div>
             </div>
           ) : (
-            <div>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  gazeData.reset();
+                  s.set({ gazeModel: null, gazeError: null });
+                  setGazeCleared(true);
+                }}
+              >
+                {t('settings.gazeReset')}
+              </button>
               <button type="button" className="btn btn-ghost" onClick={() => setConfirmReset(true)}>
                 {t('settings.reset')}
               </button>
             </div>
           )}
+          {gazeCleared && <span className="field-hint">{t('settings.gazeReset.done')}</span>}
         </div>
 
         <div className="panel">

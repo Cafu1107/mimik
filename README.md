@@ -40,7 +40,7 @@ ALS, SMA, omurilik yaralanması, serebral palsi ya da inme sonrası pek çok ins
 | | |
 |---|---|
 | **Kişiye uyarlanan mimik taraması** | Her insan aynı mimikleri yapamaz. Bir dakikadan kısa süren tarama, hangi hareketleri güvenilir yapabildiğini ölçer, kişisel eşikleri hesaplar ve en sık kullanılan eylemi (sol tık) en güvenilir harekete otomatik atar. Hiçbir mimik yapılamıyorsa bekleyerek tıklamayı önerir. |
-| **Göz takibi** | Gözler imleci hedefin yakınına atar, küçük baş hareketleri tam yerine oturtur (MAGIC pointing). Göz bir yere sabitken imleç kıpırdamaz, gerçekten başka yere bakınca atlar. Model, göz bebeği konumu, göz kapağı açıklığı, baş pozu ve MediaPipe'ın bakış değerlerini 9 noktalı kalibrasyonla öğrenir ve öğrenmede kullanılmayan noktalarla ölçülmüş bir sapma tahmini gösterir. **Bakışı test et** ekranı baktığın yeri canlı gösterir. |
+| **Göz takibi, eğitilebilir** | Model, başa hizalı 42 göz noktasını ve iki gözün küçük gri görüntülerini (yaklaşık 260 özellik) Ridge regresyonla öğrenir. **Göz eğitimi** ekranında imlece bakıp tıkladıkça ya da imleci gözünle takip ettikçe gelişir. Mimik ile yaptığın her tıklama da modele yeni örnek olur. Gözler imleci hedefin yakınına atar, küçük baş hareketleri tam yerine oturtur (MAGIC pointing). Göz sabitken imleç kıpırdamaz. |
 | **Kısıtlı harekete uyum** | Baş hareket aralığı dört yöne ayrı ayrı ölçülür. Bir yana dönemeyen biri için ekran, yapabildiği aralığa göre ortalanır. Aralık çok darsa joystick modu önerilir. |
 | **Yanlış tıklamaya karşı korumalar** | Mimik oluşurken imleç kilitlenir (yüz kasları başı oynatsa da tık hedefte kalır). Eşikte histerezis ve tutma süresi vardır. Aynı anda oluşan mimiklerde yalnızca en baskın olan tetiklenir. Doğal göz kırpma asla duraklatmayı tetikleyemez. |
 | **Bakım veren dostu** | Fiziksel fare oynatıldığı an Mimik kontrolü bırakır. Tek tuşla acil açma/kapama (Ctrl+Alt+M; doluysa otomatik olarak Ctrl+Alt+Shift+M ya da Ctrl+Alt+F12). |
@@ -91,7 +91,7 @@ flowchart LR
 
 ## Özellik listesi
 
-- **Göz ile imleç**: gözle atla + başla ince ayar, sabitleme filtresi, tam ekran 9 noktalı kalibrasyon, sapma tahmini, canlı bakış testi, göz kırparken imleç kilidi
+- **Göz ile imleç**: 9 noktalı kalibrasyon + **Göz eğitimi** (tıkla ya da imleci gözünle takip et), kullandıkça öğrenme, kalıcı eğitim verisi, gözle atla + başla ince ayar, sabitleme filtresi, canlı bakış testi
 - Baş ile imleç: **işaret et** (mutlak) ve **joystick** modları, hız ve yumuşatma ayarları
 - 10 mimik × 25 eylem, her eşleme için ayrı tutma süresi, genel hassasiyet ayarı
 - Kişiye uyarlanan **mimik taraması** ve otomatik eşleme önerisi, kameranın sağ/sol algısını otomatik düzeltme
@@ -114,7 +114,7 @@ Windows Ayarları > Gizlilik ve güvenlik > Kamera bölümünde "Masaüstü uygu
 <details>
 <summary>Göz takibi sapıyor ya da titriyor</summary>
 
-Web kamerasıyla göz takibi kabadır: göz bebeği tüm ekran boyunca kamerada yalnızca birkaç piksel kayar. Bu yüzden Mimik gözü imleci hedefin yakınına atmak için, küçük baş hareketlerini tam yerine oturtmak için kullanır (Ayarlar > İmleç > Baş ile ince ayar). Yüzünü önden ve iyi aydınlat, kalibrasyonu kullanacağın pozisyonda yap ve **Bakışı test et** ekranında sonucu kontrol et. Hâlâ zorlanıyorsan **Baş** modu en hassas yöntemdir.
+Web kamerasıyla göz takibi kabadır: göz bebeği tüm ekran boyunca kamerada yalnızca birkaç piksel kayar. Bu yüzden Mimik gözü imleci hedefin yakınına atmak için, küçük baş hareketlerini tam yerine oturtmak için kullanır (Ayarlar > İmleç > Baş ile ince ayar). Yüzünü önden ve iyi aydınlat, kalibrasyonu kullanacağın pozisyonda yap ve **Bakışı test et** ekranında sonucu kontrol et. En büyük fark **Göz eğitimi**'nden gelir: birkaç dakika imlece bakıp ekranın her yerine tıklamak modeli belirgin biçimde iyileştirir. Hâlâ zorlanıyorsan **Baş** modu en hassas yöntemdir.
 </details>
 
 <details>
@@ -162,6 +162,10 @@ npm run tauri build    # kurulum dosyası: src-tauri/target/release/bundle/nsis/
 
 Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md) · Sunum ve demo senaryosu: [docs/SUNUM.md](docs/SUNUM.md)
 </details>
+
+## Teşekkürler
+
+Göz takibi modeli iki açık kaynak projeden öğrenilen fikirlere dayanır (kod alınmadı): göz bölgesi görüntüleri ve tıklamalarla sürekli öğrenme fikri [WebGazer](https://github.com/brownhci/WebGazer) (Papoutsaki ve diğ., IJCAI 2016), başa hizalı göz noktaları ve standartlaştırılmış Ridge [EyeTrax](https://github.com/ck-zhang/EyeTrax). Gözle atla + başla ince ayar, Zhai ve diğ. (CHI 1999) MAGIC pointing yaklaşımıdır.
 
 ## Lisans
 

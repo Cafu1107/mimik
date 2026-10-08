@@ -6,6 +6,9 @@ import { KEY_COMBOS } from './actions';
 import { GestureDetector, type DetectorFrame, type GestureState } from './detector';
 import { Dwell } from './dwell';
 import { extractGestures, type Blendshapes } from './gestures';
+import { gazeData } from '../state/gazeData';
+import { scheduleRetrain } from '../state/gazeTraining';
+import { EyePatchSampler } from './eyePatch';
 import { BLINK_LIMIT, blinkLevel, gazeFeatures, predictGaze } from './gaze';
 import { GazeTracker } from './gazeTracker';
 import { headPose, recenter } from './headPose';
@@ -57,6 +60,10 @@ const FACE_GRACE_MS = 400;
 const DWELL_RADIUS_DIP = 28;
 const SCROLL_IDLE_EXIT_MS = 30_000;
 const COUNTDOWN_S = 3;
+/** Feature history kept for training and learning from clicks. */
+const HISTORY_MS = 2500;
+/** Click actions that tell us where the user was looking. */
+const LEARN_FROM: ReadonlySet<ActionId> = new Set(['leftClick', 'rightClick', 'doubleClick', 'middleClick', 'dragToggle']);
 
 type Listener = (f: Frame) => void;
 
@@ -74,6 +81,12 @@ class Controller {
   private screen: ScreenInfo = { x: 0, y: 0, width: 1920, height: 1080, scale: 1 };
   private lastFaceAt = -Infinity;
   private freezeUntil = 0;
+  /** When the current pointer hold began (for learning where the user looked just before). */
+  private freezeStartedAt = 0;
+  private wasFrozen = false;
+  private patches = new EyePatchSampler();
+  /** Recent gaze features, for training and learning from clicks. */
+  private featHistory: { t: number; f: number[] }[] = [];
   private lastSent: Vec2 | null = null;
   private lastFrameAt = 0;
   private fps = 0;
@@ -335,6 +348,26 @@ class Controller {
     }
   }
 
+  /** Features recorded between two times (ms, performance.now()). */
+  recentFeatures(from: number, to: number): number[][] {
+    return this.featHistory.filter((h) => h.t >= from && h.t <= to).map((h) => h.f);
+  }
+
+  /**
+   * Learn while in use (as WebGazer does): when the user clicks, they were
+   * looking at the pointer. The frames just before the pointer froze for the
+   * click become new, lightly weighted training samples.
+   */
+  private learnFromClick(t: number, frozen: boolean): void {
+    const end = frozen ? this.freezeStartedAt - 50 : t - 100;
+    const feats = this.recentFeatures(end - 500, end);
+    if (feats.length < 4) return;
+    const group = gazeData.newGroup();
+    const { x, y } = this.pointer.pos;
+    gazeData.add(feats.map((f) => ({ f, x, y, group, w: 0.5 })));
+    scheduleRetrain(1500);
+  }
+
   private gazeSettings() {
     const s = useSettings.getState();
     return { fine: s.gazeFine, speed: s.speed, aspect: this.screen.height / Math.max(this.screen.width, 1) };
@@ -408,8 +441,17 @@ class Controller {
     if (pose) this.pointer.track(pose, s.calibration, t, ps);
     if (det.expressionActive) this.freezeUntil = t + FREEZE_TAIL_MS;
 
-    // Eye mode (falls back to the head until the eyes are calibrated).
-    const feats = pose && landmarks && blendshapes ? gazeFeatures(landmarks, aspect, pose, blendshapes) : null;
+    // Eye mode (falls back to the head until the eyes are calibrated). Features
+    // are also needed while calibrating or training, whatever the pointer source.
+    const needGaze = s.pointerSource === 'eyes' || rt.busy === 'gaze';
+    const feats =
+      needGaze && pose && landmarks && blendshapes
+        ? gazeFeatures(landmarks, aspect, pose, blendshapes, this.patches.sample(video, landmarks))
+        : null;
+    if (feats) {
+      this.featHistory.push({ t, f: feats });
+      while (this.featHistory.length && t - this.featHistory[0].t > HISTORY_MS) this.featHistory.shift();
+    }
     const useGaze = s.pointerSource === 'eyes' && s.gazeModel !== null;
     const gazeRaw = useGaze && feats && s.gazeModel ? predictGaze(s.gazeModel, feats) : null;
     // Eyelids hide the iris during a blink: hold the pointer instead of letting it dip.
@@ -417,6 +459,8 @@ class Controller {
       this.freezeUntil = Math.max(this.freezeUntil, t + FREEZE_TAIL_MS);
     }
     const frozen = t < this.freezeUntil;
+    if (frozen && !this.wasFrozen) this.freezeStartedAt = t;
+    this.wasFrozen = frozen;
 
     let dwell = 0;
     const fired = [...det.fired];
@@ -453,7 +497,10 @@ class Controller {
 
     // Off: expressions are only shown (practice without moving the cursor).
     for (const a of fired) {
-      if (ctl === 'active' || (ctl === 'paused' && a === 'togglePause')) this.run(a);
+      if (ctl === 'active' || (ctl === 'paused' && a === 'togglePause')) {
+        if (useGaze && s.gazeLearn && LEARN_FROM.has(a)) this.learnFromClick(t, frozen);
+        this.run(a);
+      }
     }
 
     const after = useRuntime.getState();

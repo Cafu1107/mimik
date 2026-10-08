@@ -96,6 +96,12 @@ try {
     check(st.face, 'face detected');
     check(st.blend === 52, '52 blendshapes per frame', String(st.blend));
   }
+  if (video) {
+    // Eye features: 42 head-aligned landmarks, angles, pose, look scores and two 10×6 eye images.
+    const feats = await c.evaluate(`(() => { const f = window.__mimik.controller.last?.gazeFeatures; if (!f) return null; const p = f.slice(140); return { n: f.length, finite: f.every(Number.isFinite), patchMin: Math.min(...p), patchMax: Math.max(...p) }; })()`);
+    check(feats?.n === 260 && feats.finite, 'eye features computed (260)', JSON.stringify(feats));
+    check(feats && feats.patchMin === 0 && feats.patchMax === 1, 'eye images sampled and equalized');
+  }
 
   // Eye calibration (default source): a still face must be rejected, not "calibrated".
   await c.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Göz kalibrasyonunu başlat')).click()`);
@@ -106,6 +112,27 @@ try {
   const gazeNotice = await c.evaluate(`[...document.querySelectorAll('.notice')].map((n) => n.textContent).join(' ')`);
   check(/takip etmedi|görülemedi/i.test(gazeNotice), 'still eyes are rejected with a clear message', gazeNotice.slice(0, 80));
   check(await c.evaluate(`window.__mimik.settings.getState().gazeModel === null`), 'no eye model saved from a failed calibration');
+
+  // Eye training: real mouse clicks become labelled samples.
+  await c.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Göz eğitimi')).click()`);
+  await sleep(800);
+  check(await c.evaluate(`!!document.querySelector('.gaze-layer.training')`), 'eye training opens');
+  const sampleText = () => c.evaluate(`document.querySelector('.train-text .mono')?.textContent ?? ''`);
+  const before = await sampleText();
+  for (const [x, y] of [[200, 150], [900, 160], [500, 500], [1100, 700], [150, 650]]) {
+    await sleep(900);
+    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+      await c.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    }
+  }
+  await sleep(600);
+  const after = await sampleText();
+  const num = (s) => Number((s.match(/\d+/) ?? ['0'])[0]);
+  check(num(after) > num(before), 'training clicks add samples', `${before} -> ${after}`);
+  check(await c.evaluate(`document.querySelectorAll('.train-target').length`) >= 1, 'training shows click feedback');
+  await c.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+  await sleep(400);
+  check(await c.evaluate(`!document.querySelector('.gaze-layer') && window.__mimik.runtime.getState().busy === null`), 'eye training closes cleanly');
 
   // Head range calibration.
   await c.evaluate(`[...document.querySelectorAll('.segmented button')].find((b) => b.textContent.trim() === 'Baş').click()`);

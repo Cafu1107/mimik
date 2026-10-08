@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (2026-10-08)
+
+A new eye model built on lessons from open-source eye trackers, and eye training.
+
+- Richer eye features (about 260 instead of 7): 42 eye and iris landmarks in a head-aligned 3D frame scaled by eye distance, head angles, eye-look scores (idea from EyeTrax, MIT) and both eyes as 10×6 grey, histogram-equalized images (idea from WebGazer, Papoutsaki et al. 2016). A single iris point was far too noisy.
+- Ridge regression on standardized features with the regularization strength picked by cross-validation over targets; the reported error is measured on targets the model did not see.
+- Eye training (Setup > Eye training): put the pointer somewhere, look at its tip and click; or hold the button and follow the moving pointer with your eyes. The model refits after every click and shows where it thought you looked.
+- Learn while in use: each click made with Mimik adds where you were looking as a new sample (Settings, on by default).
+- Training data is kept across sessions (up to 1200 samples); a new 9-point calibration starts it over. Settings can delete it.
+- Older eye models are replaced; calibrate once after updating.
+
 ## 1.2.0 (2026-10-08)
 
 Much steadier eye tracking.

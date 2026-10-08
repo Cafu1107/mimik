@@ -21,10 +21,14 @@ Burun ucu (nokta 1) ile yanak kenarlarının (234, 454) orta noktası arasındak
 - kafayı döndürmeden kaydırmak
 imleci oynatmaz. Yalnızca baş dönüşü (yaw) ve eğimi (pitch) ölçülür.
 
-### Göz takibi (`gaze.ts`)
-Her karede bir özellik vektörü çıkarılır: iki gözde göz bebeği merkezinin (468, 473) göz köşelerinin (33-133, 362-263) orta noktasına göre konumu (göz genişliği biriminde, göz ekseninde ve ona dik), baş pozu (x, y) ve MediaPipe'ın `eyeLook*` değerlerinden yatay ve dikey bakış skoru. Göz kırpma eşiğinin (0,42) üstünde özellik üretilmez ve imleç kilitlenir.
+### Göz takibi (`gaze.ts`, `eyePatch.ts`)
+İki açık kaynak projeden öğrenilen yaklaşım (kod alınmadı):
+- **EyeTrax:** 42 göz ve göz bebeği noktası, göz köşeleri ve alından kurulan başa hizalı 3B çerçevede, göz arası mesafeye bölünerek kullanılır. Baş hareketi bu koordinatları değiştirmez, yalnızca gözler değiştirir. Baş açıları, baş pozu, yüz ölçeği ve 8 `eyeLook*` değeri ayrıca eklenir.
+- **WebGazer:** iki gözün 10×6 gri görüntüsü, sıra tabanlı histogram eşitlemeyle ışığa duyarsız hale getirilip özelliklere eklenir (120 özellik).
 
-9 noktalı tam ekran kalibrasyonda her noktada 0,8 sn bekleme, 1,3 sn örnekleme yapılır. Özellikler standartlaştırılır, ekran x ve y için ayrı ridge regresyon çözülür (sapma terimi küçültülmez). Doğruluk, her nokta için o nokta hariç eğitilen modelle tahmin yapılarak (birini dışarıda bırak) ölçülür ve ekran genişliği oranı olarak saklanır. Ne gözler ne baş noktalar arasında hareket etmediyse kalibrasyon reddedilir. Göz bebeği tüm ekran boyunca kamerada yalnızca birkaç piksel kaydığı ve nokta titremesi buna yakın olduğu için tahmin kabadır. Sağlamlık için özelliklerin standart sapmalarına alt sınır konur, standartlaştırılmış girdiler ±3,5'te kırpılır ve kalibrasyon örneklerinden noktanın kendi medyanından uzak olanlar (sakkad, yarım kırpma) atılır.
+Toplam 260 özellik standartlaştırılır (alt sınır, ±4'te kırpma). Ekran x ve y için ağırlıklı Ridge regresyon Cholesky ile çözülür; sapma terimi küçültülmez. Regresyon gücü (λ: 1, 10, 100, 1000, 10000) hedefler üzerinden 6 katlı çapraz doğrulamayla seçilir; bildirilen sapma da görülmemiş hedeflerde ölçülür. 1200 örnekle tam eğitim yaklaşık 0,2 sn, canlı güncelleme yaklaşık 40 ms sürer.
+
+**Veri:** 9 noktalı kalibrasyon veriyi sıfırdan başlatır. **Göz eğitimi** ekranında her tıklama, basıştan önceki 650-80 ms'lik kareleri tıklanan noktayla etiketler. Basılı tutup sürüklerken her kare, imlecin 120 ms önceki konumuyla etiketlenir (göz hareket eden hedefi bu kadar geriden izler). Kontrol sırasında her tıklama, imlecin donmasından hemen önceki kareleri yarım ağırlıkla ekler (kullandıkça öğren). Veri en fazla 1200 örnek olarak yerelde saklanır.
 
 ### Bakış takipçisi (`gazeTracker.ts`)
 Ham tahminin son 450 ms'lik medyanı alınır. **Baş ile ince ayar** açıkken (MAGIC pointing, Zhai ve diğ. 1999) imleç = çapa + (baş ofseti - çapa anındaki baş ofseti) × kazanç; bakış imleçten ekran genişliğinin %15'inden fazla uzaklaşıp 160 ms orada kalırsa çapa oraya taşınır. Yalnızca göz modunda %3,5'lik ölü bölge içinde imleç durur, daha uzaktaysa yavaşça kayar, %15'ten uzakta atlar. Kısa bakışlar yok sayılır.

@@ -52,6 +52,8 @@ Benzer açık kaynak projeler de var (örneğin Google'ın Project Gameface'i). 
 
 ## Olası jüri soruları
 
+**Göz takibini nasıl geliştirdiniz?** Açık kaynak göz izleyicileri inceledik: WebGazer'dan (Brown Üniversitesi) göz bölgesi görüntülerini ve kullanıcının tıklamalarından sürekli öğrenmeyi, EyeTrax'tan başa hizalı göz noktalarını aldık. Kullanıcı Göz eğitimi ekranında imlece bakıp tıkladıkça model kendisine özel hale geliyor, Mimik'i kullandıkça da gelişmeye devam ediyor.
+
 **Göz takibi ne kadar doğru?** Web kamerasında göz bebeği tüm ekran boyunca yalnızca birkaç piksel kayar, bu yüzden tek başına kabadır. Mimik bunu HCI literatüründeki MAGIC pointing yaklaşımıyla çözer: göz imleci hedefin yakınına atar, küçük baş hareketi tam yerine oturtur. Göz sabitken imleç kıpırdamaz. Kalibrasyonun gösterdiği sapma, modelin öğrenirken görmediği noktalar üzerinden ölçülür.
 
 **Işık kötüyse ne olur?** Yüz algılanamazsa imleç olduğu yerde kalır ve hiçbir tık tetiklenmez. Ekranda "Yüzünü kameraya göster" uyarısı çıkar. Yani kötü ışık yanlış tıklamaya değil, beklemeye yol açar.

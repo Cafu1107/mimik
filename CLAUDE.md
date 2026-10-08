@@ -4,7 +4,7 @@ Hands-free computer control (head pointer + facial-expression clicks) for people
 
 ## Layout
 - `src/engine/` framework-free core (head pose, calibration, One Euro, detector, capability scan, dwell, controller). All logic is unit tested in `engine.test.ts` and `gaze.test.ts`.
-- Eye mode: `gaze.ts` (features → ridge regression, std floors, z-clipping, outlier cleaning, leave-one-point-out error) and `gazeTracker.ts` (fixation median + jump rule, optional head fine-tune = MAGIC pointing). Webcam gaze is inherently coarse; never feed raw predictions straight to the cursor.
+- Eye mode (v3): `gaze.ts` builds ~260 features per frame (42 head-aligned eye/iris landmarks, head angles/pose/scale, eyeLook scores, two 10x6 rank-equalized eye patches from `eyePatch.ts`) and fits ridge regression with lambda picked by grouped cross-validation (`linalg.ts` Cholesky). Training data lives in `state/gazeData.ts` (localStorage, base64 Float32, max 1200); `state/gazeTraining.ts` refits. Sources: 9-point calibration (resets data), Eye training layer (click = 650-80 ms before press; drag = cursor 120 ms earlier), learn-while-in-use on clicks. `gazeTracker.ts` turns predictions into a steady pointer (fixation median + jump rule, optional head fine-tune). Ideas from WebGazer (GPLv3, do not copy code) and EyeTrax (MIT).
 - `src/ui/` React views; per-frame drawing goes through `useFrame` + refs, never React state.
 - `src/overlay/` click-through full-screen cursor ring window.
 - `src-tauri/src/input.rs` 125 Hz cursor engine + `SendInput`; refuses clicks/keys while control is off.

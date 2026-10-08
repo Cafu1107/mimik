@@ -1,4 +1,4 @@
-import { ArrowsOutCardinalIcon, CheckCircleIcon, CrosshairIcon, EyeIcon, ScanIcon } from '@phosphor-icons/react';
+import { ArrowsOutCardinalIcon, CheckCircleIcon, CrosshairIcon, CursorClickIcon, EyeIcon, ScanIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
 import { GESTURE_IDS } from '../../engine/types';
 import { useT } from '../../i18n';
@@ -7,7 +7,8 @@ import { useSettings } from '../../state/settings';
 import { CameraStage } from '../CameraStage';
 import { native } from '../../native/bridge';
 import { setRuntime } from '../../state/runtime';
-import { GazeLayer, GazeTestLayer } from '../GazeLayer';
+import { gazeData } from '../../state/gazeData';
+import { GazeLayer, GazeTestLayer, GazeTrainLayer } from '../GazeLayer';
 import { Notice, QualityBadge, Segmented } from '../kit';
 import { CAL_STEPS, SCAN_STEPS, useCalibrationWizard, useGazeWizard, useScanWizard } from '../wizards';
 
@@ -36,17 +37,20 @@ export function Setup() {
   const scanned = useSettings((s) => s.scanned);
   const set = useSettings((s) => s.set);
   const [applied, setApplied] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const busy = cal.running || scan.running || gaze.running || testing;
+  /** Full-screen eye tools: live test or training. */
+  const [layer, setLayer] = useState<'test' | 'train' | null>(null);
+  const [samples, setSamples] = useState(() => gazeData.count());
+  useEffect(() => gazeData.subscribe(() => setSamples(gazeData.count())), []);
+  const busy = cal.running || scan.running || gaze.running || layer !== null;
 
-  const openTest = () => {
+  const openLayer = (mode: 'test' | 'train') => {
     if (blocked || busy) return;
-    setTesting(true);
+    setLayer(mode);
     setRuntime({ busy: 'gaze' });
     void native.fullscreen(true)?.catch(() => {});
   };
-  const closeTest = useCallback(() => {
-    setTesting(false);
+  const closeLayer = useCallback(() => {
+    setLayer(null);
     if (useRuntime.getState().busy === 'gaze') setRuntime({ busy: null });
     void native.fullscreen(false)?.catch(() => {});
   }, []);
@@ -66,8 +70,8 @@ export function Setup() {
 
   useEffect(() => setApplied(false), [scan.result]);
   useEffect(() => {
-    if (testing && camera !== 'ready') closeTest();
-  }, [testing, camera, closeTest]);
+    if (layer && camera !== 'ready') closeLayer();
+  }, [layer, camera, closeLayer]);
   useEffect(
     () => () => {
       if (useRuntime.getState().busy === 'gaze') {
@@ -99,7 +103,8 @@ export function Setup() {
 
       {control !== 'off' && <Notice>{t('setup.busyControl')}</Notice>}
       {gaze.running && <GazeLayer index={gaze.index} collecting={gaze.collecting} onCancel={gaze.cancel} />}
-      {testing && <GazeTestLayer onClose={closeTest} />}
+      {layer === 'test' && <GazeTestLayer onClose={closeLayer} />}
+      {layer === 'train' && <GazeTrainLayer onClose={closeLayer} />}
 
       <div className="setup-grid">
         <CameraStage highlight={highlight}>
@@ -161,10 +166,12 @@ export function Setup() {
             {source === 'eyes' ? (
               <>
                 <p className="muted">{t('setup.gaze.body')}</p>
+                <p className="field-hint">{t('setup.gaze.flow')}</p>
+                {gaze.computing && <Notice>{t('setup.gaze.computing')}</Notice>}
                 {gaze.result && !gaze.result.ok && (
                   <Notice tone="danger">{t(`setup.gaze.issue.${gaze.result.issue}`)}</Notice>
                 )}
-                {gazeError !== null && !gaze.running && (
+                {gazeError !== null && gazeReady && !gaze.running && !gaze.computing && (
                   <Notice tone={gazeQuality === 'weak' ? 'danger' : undefined}>
                     {t('setup.gaze.accuracy', { px: Math.round(gazeError * screenWidth), q: t(`setup.gaze.q.${gazeQuality}`) })}
                     {gazeQuality === 'weak' && (
@@ -187,13 +194,23 @@ export function Setup() {
                     <EyeIcon size={18} weight="bold" />
                     {gazeReady ? t('setup.gaze.redo') : t('setup.gaze.start')}
                   </button>
+                  <button
+                    type="button"
+                    className={`btn ${gazeReady ? 'btn-primary' : ''}`}
+                    disabled={blocked || busy}
+                    onClick={() => openLayer('train')}
+                  >
+                    <CursorClickIcon size={18} weight="bold" />
+                    {t('setup.gaze.train')}
+                  </button>
                   {gazeReady && (
-                    <button type="button" className="btn btn-primary" disabled={blocked || busy} onClick={openTest}>
+                    <button type="button" className="btn" disabled={blocked || busy} onClick={() => openLayer('test')}>
                       <CrosshairIcon size={18} weight="bold" />
                       {t('setup.gaze.test')}
                     </button>
                   )}
                 </div>
+                <span className="field-hint mono">{t('setup.gaze.dataInfo', { n: samples })}</span>
               </>
             ) : (
               <>

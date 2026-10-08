@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { analyzeScan, autoAssign, type ScanRecording, type ScanResult } from '../engine/capability';
 import type { Frame } from '../engine/controller';
-import { calibrateGaze, GAZE_POINTS, type GazeIssue, type GazeSample } from '../engine/gaze';
+import { checkCalibration, cleanSamples, GAZE_POINTS, type GazeIssue, type GazeSample } from '../engine/gaze';
+import { gazeData } from '../state/gazeData';
+import { retrainGaze } from '../state/gazeTraining';
 import { extractGestures, USED_BLENDSHAPES, type Blendshapes } from '../engine/gestures';
 import { computeCalibration, type CalibrationResult, type CalibrationSamples } from '../engine/headPose';
 import type { Bindings, GestureId, Vec2 } from '../engine/types';
@@ -260,13 +262,15 @@ export function useScanWizard(): ScanWizard {
 export const GAZE_MOVE_MS = 1000;
 export const GAZE_COLLECT_MS = 1500;
 
-export type GazeOutcome = { ok: true; error: number } | { ok: false; issue: GazeIssue };
+export type GazeOutcome = { ok: true; error: number | null } | { ok: false; issue: GazeIssue };
 
 export interface GazeWizard {
   running: boolean;
   index: number;
   collecting: boolean;
   result: GazeOutcome | null;
+  /** True while the model is being fitted after the last dot. */
+  computing: boolean;
   start: () => void;
   cancel: () => void;
 }
@@ -280,7 +284,15 @@ export function useGazeWizard(): GazeWizard {
   const [index, setIndex] = useState(0);
   const [collecting, setCollecting] = useState(false);
   const [result, setResult] = useState<GazeOutcome | null>(null);
-  const live = useRef({ running: false, idx: 0, pointStart: 0, collecting: false, samples: [] as GazeSample[] });
+  const [computing, setComputing] = useState(false);
+  const live = useRef({
+    running: false,
+    idx: 0,
+    pointStart: 0,
+    collecting: false,
+    samples: [] as GazeSample[],
+    groups: [] as number[],
+  });
 
   const stop = useCallback(() => {
     live.current.running = false;
@@ -293,14 +305,19 @@ export function useGazeWizard(): GazeWizard {
   const finish = useCallback(() => {
     const samples = live.current.samples;
     stop();
-    const aspect = window.screen.width / Math.max(window.screen.height, 1);
-    const r = calibrateGaze(samples, aspect);
-    if (r.ok) {
-      useSettings.getState().set({ gazeModel: r.result.model, gazeError: r.result.error });
-      setResult({ ok: true, error: r.result.error });
-    } else {
-      setResult(r);
+    const issue = checkCalibration(samples);
+    if (issue) {
+      setResult({ ok: false, issue });
+      return;
     }
+    // A fresh calibration starts the training data over (new seat, new light).
+    setComputing(true);
+    window.setTimeout(() => {
+      gazeData.reset(cleanSamples(samples));
+      const r = retrainGaze(true);
+      setComputing(false);
+      setResult(r ? { ok: true, error: r.error } : { ok: false, issue: 'noFace' });
+    }, 30);
   }, [stop]);
 
   useFrame((f: Frame) => {
@@ -315,7 +332,7 @@ export function useGazeWizard(): GazeWizard {
     }
     if (now && f.gazeFeatures) {
       const p = GAZE_POINTS[l.idx];
-      l.samples.push({ f: f.gazeFeatures, x: p.x, y: p.y, point: l.idx });
+      l.samples.push({ f: f.gazeFeatures, x: p.x, y: p.y, group: l.groups[l.idx] });
     }
     if (elapsed >= GAZE_MOVE_MS + GAZE_COLLECT_MS) {
       if (l.idx + 1 >= GAZE_POINTS.length) finish();
@@ -332,7 +349,14 @@ export function useGazeWizard(): GazeWizard {
   const start = useCallback(() => {
     const rt = useRuntime.getState();
     if (rt.control !== 'off' || rt.busy || rt.camera !== 'ready') return;
-    live.current = { running: true, idx: 0, pointStart: 0, collecting: false, samples: [] };
+    live.current = {
+      running: true,
+      idx: 0,
+      pointStart: 0,
+      collecting: false,
+      samples: [],
+      groups: GAZE_POINTS.map(() => gazeData.newGroup()),
+    };
     setIndex(0);
     setResult(null);
     setCollecting(false);
@@ -356,5 +380,5 @@ export function useGazeWizard(): GazeWizard {
     [],
   );
 
-  return { running, index, collecting, result, start, cancel };
+  return { running, index, collecting, result, computing, start, cancel };
 }
