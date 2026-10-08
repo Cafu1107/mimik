@@ -80,7 +80,7 @@ function TitleBar() {
 function Sidebar() {
   const t = useT();
   const view = useRuntime((s) => s.view);
-  const calibrated = useSettings((s) => s.calibrated);
+  const sourceReady = useSettings((s) => (s.pointerSource === 'eyes' ? s.gazeModel !== null : s.calibrated));
   const scanned = useSettings((s) => s.scanned);
   const hotkey = useRuntime((s) => s.hotkey);
   return (
@@ -95,7 +95,9 @@ function Sidebar() {
         >
           <Icon size={20} weight={view === id ? 'bold' : 'regular'} />
           {t(`nav.${id}`)}
-          {id === 'setup' && (!calibrated || !scanned) && <span className="badge">{calibrated || scanned ? '1' : '2'}</span>}
+          {id === 'setup' && (!sourceReady || !scanned) && (
+            <span className="badge">{sourceReady || scanned ? '1' : '2'}</span>
+          )}
         </button>
       ))}
       <div className="sidebar-spacer" />

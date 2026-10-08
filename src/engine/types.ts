@@ -90,4 +90,7 @@ export interface HeadCalibration {
 
 export type PointerMode = 'absolute' | 'joystick';
 
+/** What steers the pointer: where the eyes look, or where the head points. */
+export type PointerSource = 'eyes' | 'head';
+
 export type ControlState = 'off' | 'active' | 'paused';

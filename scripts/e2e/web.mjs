@@ -97,6 +97,19 @@ try {
     check(st.blend === 52, '52 blendshapes per frame', String(st.blend));
   }
 
+  // Eye calibration (default source): a still face must be rejected, not "calibrated".
+  await c.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Göz kalibrasyonunu başlat')).click()`);
+  await sleep(1500);
+  check(await c.evaluate(`!!document.querySelector('.gaze-layer .gaze-dot')`), 'eye calibration shows full-screen targets');
+  await sleep(18_500);
+  check(await c.evaluate(`!document.querySelector('.gaze-layer')`), 'eye calibration finishes and closes');
+  const gazeNotice = await c.evaluate(`[...document.querySelectorAll('.notice')].map((n) => n.textContent).join(' ')`);
+  check(/takip etmedi|görülemedi/i.test(gazeNotice), 'still eyes are rejected with a clear message', gazeNotice.slice(0, 80));
+  check(await c.evaluate(`window.__mimik.settings.getState().gazeModel === null`), 'no eye model saved from a failed calibration');
+
+  // Head range calibration.
+  await c.evaluate(`[...document.querySelectorAll('.segmented button')].find((b) => b.textContent.trim() === 'Baş').click()`);
+  await sleep(300);
   await c.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Aralığı ölç')).click()`);
   await sleep(500);
   check(await c.evaluate(`window.__mimik.runtime.getState().busy === 'calibration'`), 'calibration wizard runs');

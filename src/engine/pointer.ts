@@ -37,6 +37,8 @@ export function joystickVelocity(offset: number, speed: number): number {
 export class PointerController {
   private fx = new OneEuroFilter();
   private fy = new OneEuroFilter();
+  private gx = new OneEuroFilter();
+  private gy = new OneEuroFilter();
   private lastT: number | null = null;
   pos: Vec2 = { x: 0.5, y: 0.5 };
   /** Latest filtered offset (±1 = edge of comfortable range). */
@@ -45,7 +47,27 @@ export class PointerController {
   reset(): void {
     this.fx.reset();
     this.fy.reset();
+    this.gx.reset();
+    this.gy.reset();
     this.lastT = null;
+  }
+
+  /**
+   * Eye mode: the pointer goes where the gaze model says the user looks.
+   * Gaze is noisier than head pose, so fixations get heavier smoothing while
+   * jumps between targets (saccades) still come through quickly.
+   */
+  stepGaze(target: Vec2 | null, tMs: number, s: PointerSettings, move: boolean): Vec2 {
+    this.lastT = tMs;
+    if (!move || !target) return this.pos;
+    const minCutoff = 0.12 + (1 - clamp(s.smoothing, 0, 1)) * 0.9; // 1.0 Hz … 0.12 Hz
+    this.gx.minCutoff = this.gy.minCutoff = minCutoff;
+    this.gx.beta = this.gy.beta = 2.5;
+    this.pos = {
+      x: clamp(this.gx.filter(clamp(target.x, 0, 1), tMs), 0, 1),
+      y: clamp(this.gy.filter(clamp(target.y, 0, 1), tMs), 0, 1),
+    };
+    return this.pos;
   }
 
   /** Jump to a position (e.g. after the user moved the real mouse). */

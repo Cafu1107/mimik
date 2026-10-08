@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-10-08)
+
+- Eye tracking: the pointer can now follow where you look (new default). A 9-point full-screen calibration learns iris position, head pose and eye-look scores together with ridge regression, then reports an honest error estimate measured on points left out of training. The pointer holds still during blinks.
+- The pointer source (eyes or head) can be switched in Setup and Settings; head mode stays available as the most precise option.
+- Branded installer: Mimik icon for the installer and uninstaller, header and sidebar images, publisher name.
+- The emergency shortcut keys wrap instead of overflowing the sidebar.
+
 ## 1.0.0 (2026-10-08)
 
 First release.

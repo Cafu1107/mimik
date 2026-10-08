@@ -4,7 +4,7 @@ Bu belge sunumu yapacak kişi içindir. Hedef: 5 dakikada jüriyi sorunun gerçe
 
 ## Tek cümlelik özet
 
-> **Mimik, ellerini kullanamayan birinin sıradan bir web kamerasıyla, yalnızca başı ve mimikleriyle bilgisayarı tamamen kullanmasını sağlar. Üstelik kişinin yapabildiği hareketleri ölçüp kendini ona uyarlar.**
+> **Mimik, ellerini kullanamayan birinin sıradan bir web kamerasıyla, yalnızca gözleri, başı ve mimikleriyle bilgisayarı tamamen kullanmasını sağlar. Üstelik kişinin yapabildiği hareketleri ölçüp kendini ona uyarlar.**
 
 ## Sunum akışı (5 dakika)
 
@@ -13,12 +13,12 @@ Bu belge sunumu yapacak kişi içindir. Hedef: 5 dakikada jüriyi sorunun gerçe
 | 0:00-0:30 | Kanca | Ellerini cebine koy ve bunu sunumun sonuna kadar çıkarmayacağını söyle. "Bu sunumu ellerimi kullanmadan yapacağım." |
 | 0:30-1:15 | Sorun | ALS, SMA, omurilik felci, serebral palsi, inme. Zihin yerinde ama fare ve klavye kullanılamıyor. DSÖ: dünyada yaklaşık 1,3 milyar kişi ciddi bir engellilik yaşıyor. Göz izleme cihazları özel donanım istiyor ve çoğu kişi için erişilemez. |
 | 1:15-3:30 | Canlı demo | Aşağıdaki senaryo. |
-| 3:30-4:15 | Nasıl çalışır | Mimari şeması (README'deki diyagram). Üç teknik fark: kişiye uyarlanan tarama, mimik kilidi ve baskın mimik seçimi, 125 Hz Rust imleç motoru. |
+| 3:30-4:15 | Nasıl çalışır | Mimari şeması (README'deki diyagram). Teknik farklar: göz bebeği + baş pozunu birlikte öğrenen göz takibi, kişiye uyarlanan mimik taraması, mimik kilidi ve baskın mimik seçimi, 125 Hz Rust imleç motoru. |
 | 4:15-5:00 | Etki ve sonraki adımlar | Ücretsiz ve açık kaynak, internet gerekmez, Türkçe. Sonraki adımlar: kelime tahminli ekran klavyesi, bakım veren uzaktan paneli, dernek ve kliniklerle pilot kullanım. |
 
 ## Canlı demo senaryosu
 
-**Hazırlık (sunumdan önce):** Kurulum ekranında baş aralığını ölç ve mimik taramasını yap. Ardından **Mimikler** ekranından şu eşlemeyi kontrol et:
+**Hazırlık (sunumdan önce):** Kurulum ekranında göz kalibrasyonunu yap (sahnedeki oturma pozisyonunda ve ışıkta) ve mimik taramasını yap. Kalibrasyonun gösterdiği sapma yüksek çıkarsa demoyu **Baş** modunda yap: daha hassastır ve geçiş tek tıktır. Ardından **Mimikler** ekranından şu eşlemeyi kontrol et:
 
 | Mimik | Eylem | Neden |
 |---|---|---|
@@ -52,6 +52,8 @@ Benzer açık kaynak projeler de var (örneğin Google'ın Project Gameface'i). 
 
 ## Olası jüri soruları
 
+**Göz takibi ne kadar doğru?** Kalibrasyon sonunda gösterilen sapma, modelin öğrenirken görmediği noktalar üzerinden ölçülür, yani gerçekçi bir tahmindir. Web kamerasıyla göz takibi özel göz izleme cihazlarından daha az hassastır; bu yüzden arayüz büyük hedeflerle tasarlandı, göz kırparken imleç kilitlenir ve en hassas yöntem olan baş modu tek tıkla seçilebilir.
+
 **Işık kötüyse ne olur?** Yüz algılanamazsa imleç olduğu yerde kalır ve hiçbir tık tetiklenmez. Ekranda "Yüzünü kameraya göster" uyarısı çıkar. Yani kötü ışık yanlış tıklamaya değil, beklemeye yol açar.
 
 **Konuşurken ağız açınca tıklamaz mı?** Konuşma sırasında gözleri kapatarak (1,2 sn) duraklatılabilir. Ayrıca ağız açma eşiği kişinin tarama sırasındaki bilinçli tepe değerine göre ayarlanır, normal konuşmadaki ağız açıklığı genelde bunun altında kalır. İstenirse tutma süresi uzatılır.
@@ -64,7 +66,7 @@ Benzer açık kaynak projeler de var (örneğin Google'ın Project Gameface'i). 
 
 **Veri nereye gidiyor?** Hiçbir yere. Uygulamanın içerik güvenlik politikası yalnızca kendi dosyalarına izin verir, ağ isteği yapılmaz.
 
-**Nasıl test ettiniz?** 46 birim testi (baş pozu, kalibrasyon, filtre, algılayıcı, tarama, ayarların bozuk veriye dayanıklılığı, çeviriler), 4 Rust testi ve sahte kamerayla uçtan uca testler. Gerçek Windows tıklamalarının `isTrusted` olarak ulaştığı doğrulandı.
+**Nasıl test ettiniz?** 54 birim testi (göz takibi, baş pozu, kalibrasyon, filtre, algılayıcı, tarama, ayarların bozuk veriye dayanıklılığı, çeviriler), 4 Rust testi ve sahte kamerayla uçtan uca testler. Gerçek Windows tıklamalarının `isTrusted` olarak ulaştığı doğrulandı.
 
 ## Demo günü kontrol listesi
 

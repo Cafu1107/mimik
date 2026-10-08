@@ -56,6 +56,22 @@ export function SettingsView() {
         <div className="panel">
           <div className="panel-title">{t('settings.pointer')}</div>
           <div className="setting">
+            <span className="field-label">{t('source.label')}</span>
+            <Segmented
+              label={t('source.label')}
+              value={s.pointerSource}
+              onChange={(v) => s.set({ pointerSource: v })}
+              options={[
+                { value: 'eyes', label: t('source.eyes') },
+                { value: 'head', label: t('source.head') },
+              ]}
+            />
+            <span className="field-hint">
+              {s.pointerSource === 'eyes' ? t('source.eyes.hint') : t('source.head.hint')}
+            </span>
+          </div>
+          {s.pointerSource === 'head' && (
+          <div className="setting">
             <span className="field-label">{t('settings.mode')}</span>
             <Segmented
               label={t('settings.mode')}
@@ -70,13 +86,16 @@ export function SettingsView() {
               {s.pointerMode === 'absolute' ? t('settings.mode.absolute.hint') : t('settings.mode.joystick.hint')}
             </span>
           </div>
-          <Slider
-            label={t('settings.speed')}
-            value={s.speed}
-            onChange={(v) => s.set({ speed: v })}
-            left={t('settings.slow')}
-            right={t('settings.fast')}
-          />
+          )}
+          {s.pointerSource === 'head' && (
+            <Slider
+              label={t('settings.speed')}
+              value={s.speed}
+              onChange={(v) => s.set({ speed: v })}
+              left={t('settings.slow')}
+              right={t('settings.fast')}
+            />
+          )}
           <Slider
             label={t('settings.smoothing')}
             value={s.smoothing}

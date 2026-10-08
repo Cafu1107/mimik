@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Full computer control with head movements and facial expressions, for people who cannot use their hands.</b><br>
+  <b>Full computer control with the eyes, head movements and facial expressions, for people who cannot use their hands.</b><br>
   An ordinary webcam is enough. The AI runs on the device and the video never leaves it.
 </p>
 
@@ -31,7 +31,7 @@ Many people living with ALS, SMA, spinal cord injury, cerebral palsy or the effe
 
 **Mimik** turns a laptop camera into a complete control system:
 
-- **Point with your head.** The pointer goes where you face. In joystick mode it glides in the direction you tilt.
+- **Point with your eyes or your head.** In eye mode the pointer goes where you look. In head mode it follows where your nose points; that is the most precise method and can also work like a joystick.
 - **Click with your expressions.** Ten expressions (open mouth, raise eyebrows, smile, wink and more) can trigger 25 actions: left/right/double click, drag, scroll, Enter, next slide, voice typing and more.
 - **Speak.** A speech board reads ready-made phrases aloud, with an emergency "Help me!" button, for users who cannot talk.
 
@@ -40,6 +40,7 @@ Many people living with ALS, SMA, spinal cord injury, cerebral palsy or the effe
 | | |
 |---|---|
 | **An expression scan that adapts to the person** | Not everyone can make the same movements. A scan of under a minute measures which ones you can make reliably, computes personal thresholds and gives the most frequent action (left click) to your most reliable movement. If no expression is usable it recommends dwell clicking. |
+| **Eye tracking** | Iris position inside each eye, head pose and MediaPipe's eye-look scores are learned together through a 9-point calibration (ridge regression). Afterwards Mimik shows an honest error estimate measured on points left out of training. The pointer holds still while you blink. |
 | **Works with limited movement** | Head range is measured separately in four directions. For someone who cannot turn to one side, the screen is centred on the range they do have; if the range is very small, joystick mode is suggested. |
 | **Guards against accidental clicks** | The pointer locks while an expression forms (so the click lands on target even if facial muscles move the head). Thresholds use hysteresis and hold times. When several expressions happen at once, only the dominant one fires. A natural blink can never trigger pause. |
 | **Caregiver friendly** | Moving the physical mouse instantly takes control back. One-key emergency on/off (Ctrl+Alt+M; if another app owns it, Ctrl+Alt+Shift+M or Ctrl+Alt+F12). |
@@ -64,7 +65,7 @@ Many people living with ALS, SMA, spinal cord injury, cerebral palsy or the effe
 
 1. Download `Mimik_x64-setup.exe` from the [latest release](https://github.com/Cafu1107/mimik/releases/latest) and install it (no admin rights needed).
 2. Open Mimik and click **Turn on the camera and start**.
-3. On the **Setup** screen, measure your head range, then run the expression scan. Then click **Start control**.
+3. On the **Setup** screen, run the eye calibration (or pick **Head** and measure your head range), then run the expression scan. Then click **Start control**.
 
 > If Windows shows an "unknown publisher" warning, choose **More info > Run anyway**. The app is an unsigned open-source project.
 
@@ -73,7 +74,7 @@ Many people living with ALS, SMA, spinal cord injury, cerebral palsy or the effe
 ```mermaid
 flowchart LR
   A[Webcam] --> B[MediaPipe Face Landmarker<br/>478 points + 52 expression scores]
-  B --> C[Head pose<br/>in the face's own frame, roll invariant]
+  B --> C[Gaze or head pose<br/>iris + head, calibrated per person]
   B --> D[Expression levels<br/>relative to personal rest and peak]
   C --> E[One Euro filter + calibration]
   D --> F[Hysteresis + hold time + dominant expression]
@@ -83,12 +84,14 @@ flowchart LR
 ```
 
 - **Vision:** MediaPipe Face Landmarker runs inside WebView2 with WebAssembly and the GPU. The model and runtime ship with the app; no internet needed.
+- **Eye tracking:** the iris position relative to the eye corners in both eyes, the head pose and the eye-look scores form one feature vector. The 9-point calibration learns a ridge regression from it to screen position.
 - **Head pose:** the nose tip's position relative to the midpoint of the cheek edges, measured along the face's own axes. Tilting the head sideways or leaning closer does not move the pointer.
 - **Smoothing:** the camera delivers about 30 frames a second. A One Euro filter removes jitter and a 125 Hz engine in Rust glides the pointer between frames.
 - **Input:** Rust (Tauri 2) drives the real Windows cursor and clicks through `SendInput`. Click and key commands are refused while control is off.
 
 ## Features
 
+- **Eye pointer**: full-screen 9-point calibration, error estimate, pointer hold during blinks
 - Head pointer: **point** (absolute) and **joystick** modes, speed and smoothing
 - 10 expressions × 25 actions, a hold time per mapping, global sensitivity
 - Personal **expression scan** with a suggested mapping; automatic fix for cameras that report left and right mirrored
@@ -106,6 +109,12 @@ flowchart LR
 <summary>The camera does not open</summary>
 
 In Windows Settings > Privacy & security > Camera, "Let desktop apps access your camera" must be on. If another app (Zoom, Teams) is using the camera, close it first.
+</details>
+
+<details>
+<summary>Eye tracking is off target or jittery</summary>
+
+Webcam eye tracking is less precise than head tracking. Light your face from the front, sit at the same distance from the camera and redo the eye calibration in that position. The calibration shows its estimated error. If it is high, **Head** mode is more precise (Settings > Pointer).
 </details>
 
 <details>

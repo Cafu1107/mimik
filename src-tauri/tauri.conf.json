@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Mimik",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.cafu1107.mimik",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -30,7 +30,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -41,14 +43,25 @@
     "category": "Utility",
     "shortDescription": "Use your computer with your face",
     "longDescription": "Mimik lets people who cannot use their hands control the mouse with head movements and facial expressions. On-device AI, fully offline, no data leaves the computer.",
-    "copyright": "© 2026 Cafu1107. MIT License.",
+    "copyright": "Copyright (c) 2026 Cafu1107. MIT License.",
     "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
       "nsis": {
-        "languages": ["Turkish", "English"],
+        "languages": [
+          "Turkish",
+          "English"
+        ],
         "displayLanguageSelector": true,
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp"
       }
-    }
+    },
+    "publisher": "Cafu1107",
+    "homepage": "https://github.com/Cafu1107/mimik"
   }
 }

@@ -1,35 +1,53 @@
-import { CheckCircleIcon, ScanIcon, ArrowsOutCardinalIcon } from '@phosphor-icons/react';
+import { ArrowsOutCardinalIcon, CheckCircleIcon, EyeIcon, ScanIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { GESTURE_IDS } from '../../engine/types';
 import { useT } from '../../i18n';
 import { useRuntime } from '../../state/runtime';
 import { useSettings } from '../../state/settings';
 import { CameraStage } from '../CameraStage';
-import { Notice, QualityBadge } from '../kit';
-import { CAL_STEPS, SCAN_STEPS, useCalibrationWizard, useScanWizard } from '../wizards';
+import { GazeLayer } from '../GazeLayer';
+import { Notice, QualityBadge, Segmented } from '../kit';
+import { CAL_STEPS, SCAN_STEPS, useCalibrationWizard, useGazeWizard, useScanWizard } from '../wizards';
+
+/** Held-out eye-tracking error (share of screen width) → label. */
+function gazeQualityOf(error: number): 'great' | 'good' | 'fair' | 'weak' {
+  if (error < 0.07) return 'great';
+  if (error < 0.12) return 'good';
+  if (error < 0.18) return 'fair';
+  return 'weak';
+}
 
 export function Setup() {
   const t = useT();
   const cal = useCalibrationWizard();
   const scan = useScanWizard();
+  const gaze = useGazeWizard();
   const control = useRuntime((s) => s.control);
   const camera = useRuntime((s) => s.camera);
   const calibrated = useSettings((s) => s.calibrated);
+  const source = useSettings((s) => s.pointerSource);
+  const gazeReady = useSettings((s) => s.gazeModel !== null);
+  const gazeError = useSettings((s) => s.gazeError);
+  const sourceReady = source === 'eyes' ? gazeReady : calibrated;
+  const gazeQuality = gazeQualityOf(gazeError ?? 1);
+  const screenWidth = window.screen.width * (window.devicePixelRatio || 1);
   const scanned = useSettings((s) => s.scanned);
   const set = useSettings((s) => s.set);
   const [applied, setApplied] = useState(false);
-  const busy = cal.running || scan.running;
+  const busy = cal.running || scan.running || gaze.running;
   const blocked = control !== 'off' || camera !== 'ready';
 
   // A camera failure mid-way cancels the wizard instead of leaving it hanging.
   const { cancel: cancelCal } = cal;
   const { cancel: cancelScan } = scan;
+  const { cancel: cancelGaze } = gaze;
   useEffect(() => {
     if (camera !== 'ready') {
       cancelCal();
       cancelScan();
+      cancelGaze();
     }
-  }, [camera, cancelCal, cancelScan]);
+  }, [camera, cancelCal, cancelScan, cancelGaze]);
 
   useEffect(() => setApplied(false), [scan.result]);
 
@@ -53,6 +71,7 @@ export function Setup() {
       </header>
 
       {control !== 'off' && <Notice>{t('setup.busyControl')}</Notice>}
+      {gaze.running && <GazeLayer index={gaze.index} collecting={gaze.collecting} onCancel={gaze.cancel} />}
 
       <div className="setup-grid">
         <CameraStage highlight={highlight}>
@@ -91,45 +110,93 @@ export function Setup() {
         <div className="side-stack">
           <div className="panel step-card">
             <div className="row-between">
-              <h2>{t('setup.cal.title')}</h2>
-              {calibrated && !cal.running && (
+              <h2>{source === 'eyes' ? t('setup.gaze.title') : t('setup.cal.title')}</h2>
+              {sourceReady && !cal.running && !gaze.running && (
                 <span className="badge" data-tone="ok">
-                  {t('setup.cal.done')}
+                  {source === 'eyes' ? t('setup.gaze.done') : t('setup.cal.done')}
                 </span>
               )}
             </div>
-            <p className="muted">{t('setup.cal.body')}</p>
-            {cal.result && !cal.result.ok && <Notice tone="danger">{t(`setup.cal.issue.${cal.result.issue}`)}</Notice>}
-            {cal.result?.ok &&
-              cal.result.notes.map((n) => (
-                <Notice key={n}>
-                  {t(`setup.cal.note.${n}`)}
-                  {n === 'smallRange' && (
-                    <div style={{ marginTop: 8 }}>
-                      <button type="button" className="btn btn-sm" onClick={() => set({ pointerMode: 'joystick' })}>
-                        {t('setup.cal.useJoystick')}
-                      </button>
-                    </div>
-                  )}
-                </Notice>
-              ))}
-            <div className="row">
-              {cal.running ? (
-                <button type="button" className="btn btn-ghost" onClick={cal.cancel}>
-                  {t('setup.cancel')}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className={`btn ${calibrated ? '' : 'btn-primary'}`}
-                  disabled={blocked || busy}
-                  onClick={cal.start}
-                >
-                  <ArrowsOutCardinalIcon size={18} weight="bold" />
-                  {calibrated ? t('setup.cal.redo') : t('setup.cal.start')}
-                </button>
-              )}
+            <div className="setting">
+              <span className="field-label">{t('source.label')}</span>
+              <Segmented
+                label={t('source.label')}
+                value={source}
+                onChange={(v) => !busy && set({ pointerSource: v })}
+                options={[
+                  { value: 'eyes', label: t('source.eyes') },
+                  { value: 'head', label: t('source.head') },
+                ]}
+              />
+              <span className="field-hint">{source === 'eyes' ? t('source.eyes.hint') : t('source.head.hint')}</span>
             </div>
+            {source === 'eyes' ? (
+              <>
+                <p className="muted">{t('setup.gaze.body')}</p>
+                {gaze.result && !gaze.result.ok && (
+                  <Notice tone="danger">{t(`setup.gaze.issue.${gaze.result.issue}`)}</Notice>
+                )}
+                {gazeError !== null && !gaze.running && (
+                  <Notice tone={gazeQuality === 'weak' ? 'danger' : undefined}>
+                    {t('setup.gaze.accuracy', { px: Math.round(gazeError * screenWidth), q: t(`setup.gaze.q.${gazeQuality}`) })}
+                    {gazeQuality === 'weak' && (
+                      <div style={{ marginTop: 8, display: 'grid', gap: 8, justifyItems: 'start' }}>
+                        <span>{t('setup.gaze.weakTip')}</span>
+                        <button type="button" className="btn btn-sm" onClick={() => set({ pointerSource: 'head' })}>
+                          {t('setup.gaze.useHead')}
+                        </button>
+                      </div>
+                    )}
+                  </Notice>
+                )}
+                <div className="row">
+                  <button
+                    type="button"
+                    className={`btn ${gazeReady ? '' : 'btn-primary'}`}
+                    disabled={blocked || busy}
+                    onClick={gaze.start}
+                  >
+                    <EyeIcon size={18} weight="bold" />
+                    {gazeReady ? t('setup.gaze.redo') : t('setup.gaze.start')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+              <p className="muted">{t('setup.cal.body')}</p>
+              {cal.result && !cal.result.ok && <Notice tone="danger">{t(`setup.cal.issue.${cal.result.issue}`)}</Notice>}
+              {cal.result?.ok &&
+                cal.result.notes.map((n) => (
+                  <Notice key={n}>
+                    {t(`setup.cal.note.${n}`)}
+                    {n === 'smallRange' && (
+                      <div style={{ marginTop: 8 }}>
+                        <button type="button" className="btn btn-sm" onClick={() => set({ pointerMode: 'joystick' })}>
+                          {t('setup.cal.useJoystick')}
+                        </button>
+                      </div>
+                    )}
+                  </Notice>
+                ))}
+              <div className="row">
+                {cal.running ? (
+                  <button type="button" className="btn btn-ghost" onClick={cal.cancel}>
+                    {t('setup.cancel')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={`btn ${calibrated ? '' : 'btn-primary'}`}
+                    disabled={blocked || busy}
+                    onClick={cal.start}
+                  >
+                    <ArrowsOutCardinalIcon size={18} weight="bold" />
+                    {calibrated ? t('setup.cal.redo') : t('setup.cal.start')}
+                  </button>
+                )}
+              </div>
+              </>
+            )}
           </div>
 
           <div className="panel step-card">

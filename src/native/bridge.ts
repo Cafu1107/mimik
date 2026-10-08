@@ -60,6 +60,7 @@ export const native = {
   openKeyboard: () => call<void>('open_keyboard'),
   overlay: (visible: boolean) => send('overlay_visible', { visible }),
   compact: (on: boolean) => call<void>('set_compact', { on }),
+  fullscreen: (on: boolean) => call<void>('set_fullscreen', { on }),
   bringToFront: () => send('bring_to_front'),
   async hotkey(): Promise<string | null> {
     if (!isTauri) return 'Ctrl+Alt+M';

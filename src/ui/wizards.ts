@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { analyzeScan, autoAssign, type ScanRecording, type ScanResult } from '../engine/capability';
 import type { Frame } from '../engine/controller';
+import { calibrateGaze, GAZE_POINTS, type GazeIssue, type GazeSample } from '../engine/gaze';
 import { extractGestures, USED_BLENDSHAPES, type Blendshapes } from '../engine/gestures';
 import { computeCalibration, type CalibrationResult, type CalibrationSamples } from '../engine/headPose';
 import type { Bindings, GestureId, Vec2 } from '../engine/types';
 import { GESTURE_IDS } from '../engine/types';
+import { native } from '../native/bridge';
 import { setRuntime, useRuntime } from '../state/runtime';
 import { useSettings } from '../state/settings';
 import { useFrame } from './hooks';
@@ -250,4 +252,109 @@ export function useScanWizard(): ScanWizard {
     skip,
     cancel,
   };
+}
+
+/* ---------------- Eye calibration ---------------- */
+
+/** Time for the eyes to reach a new dot before samples count. */
+const GAZE_MOVE_MS = 800;
+const GAZE_COLLECT_MS = 1300;
+
+export type GazeOutcome = { ok: true; error: number } | { ok: false; issue: GazeIssue };
+
+export interface GazeWizard {
+  running: boolean;
+  index: number;
+  collecting: boolean;
+  result: GazeOutcome | null;
+  start: () => void;
+  cancel: () => void;
+}
+
+/**
+ * Nine dots across the full screen; the user looks at each. The window goes
+ * fullscreen on the primary monitor so dot positions equal pointer positions.
+ */
+export function useGazeWizard(): GazeWizard {
+  const [running, setRunning] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [collecting, setCollecting] = useState(false);
+  const [result, setResult] = useState<GazeOutcome | null>(null);
+  const live = useRef({ running: false, idx: 0, pointStart: 0, collecting: false, samples: [] as GazeSample[] });
+
+  const stop = useCallback(() => {
+    live.current.running = false;
+    setRunning(false);
+    setCollecting(false);
+    void native.fullscreen(false)?.catch(() => {});
+    if (useRuntime.getState().busy === 'gaze') setRuntime({ busy: null });
+  }, []);
+
+  const finish = useCallback(() => {
+    const samples = live.current.samples;
+    stop();
+    const aspect = window.screen.width / Math.max(window.screen.height, 1);
+    const r = calibrateGaze(samples, aspect);
+    if (r.ok) {
+      useSettings.getState().set({ gazeModel: r.result.model, gazeError: r.result.error });
+      setResult({ ok: true, error: r.result.error });
+    } else {
+      setResult(r);
+    }
+  }, [stop]);
+
+  useFrame((f: Frame) => {
+    const l = live.current;
+    if (!l.running) return;
+    if (l.pointStart === 0) l.pointStart = f.t;
+    const elapsed = f.t - l.pointStart;
+    const now = elapsed >= GAZE_MOVE_MS;
+    if (now !== l.collecting) {
+      l.collecting = now;
+      setCollecting(now);
+    }
+    if (now && f.gazeFeatures) {
+      const p = GAZE_POINTS[l.idx];
+      l.samples.push({ f: f.gazeFeatures, x: p.x, y: p.y, point: l.idx });
+    }
+    if (elapsed >= GAZE_MOVE_MS + GAZE_COLLECT_MS) {
+      if (l.idx + 1 >= GAZE_POINTS.length) finish();
+      else {
+        l.idx += 1;
+        l.pointStart = f.t;
+        l.collecting = false;
+        setCollecting(false);
+        setIndex(l.idx);
+      }
+    }
+  });
+
+  const start = useCallback(() => {
+    const rt = useRuntime.getState();
+    if (rt.control !== 'off' || rt.busy || rt.camera !== 'ready') return;
+    live.current = { running: true, idx: 0, pointStart: 0, collecting: false, samples: [] };
+    setIndex(0);
+    setResult(null);
+    setCollecting(false);
+    setRunning(true);
+    setRuntime({ busy: 'gaze' });
+    void native.fullscreen(true)?.catch(() => {});
+  }, []);
+
+  const cancel = useCallback(() => {
+    if (live.current.running) stop();
+  }, [stop]);
+
+  useEffect(
+    () => () => {
+      if (live.current.running) {
+        live.current.running = false;
+        void native.fullscreen(false)?.catch(() => {});
+        if (useRuntime.getState().busy === 'gaze') setRuntime({ busy: null });
+      }
+    },
+    [],
+  );
+
+  return { running, index, collecting, result, start, cancel };
 }

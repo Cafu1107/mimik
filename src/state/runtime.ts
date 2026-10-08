@@ -19,7 +19,7 @@ export interface Runtime {
   /** Seconds left before control starts, null when not counting down. */
   countdown: number | null;
   /** A setup wizard owns the camera; control cannot start meanwhile. */
-  busy: 'calibration' | 'scan' | null;
+  busy: 'calibration' | 'scan' | 'gaze' | null;
   /** Last error from a native action (e.g. on-screen keyboard), shown as a notice. */
   notice: string | null;
   /** Emergency on/off shortcut that was actually registered, e.g. "Ctrl+Alt+M". */

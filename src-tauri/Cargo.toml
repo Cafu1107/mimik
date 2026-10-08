@@ -1,6 +1,6 @@
 [package]
 name = "mimik"
-version = "1.0.0"
+version = "1.1.0"
 description = "Hands-free computer control with head movements and facial expressions"
 authors = ["Cafu1107"]
 license = "MIT"

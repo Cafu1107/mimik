@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { DEFAULT_PROFILES, NO_SWAP, type SideMap } from '../engine/gestures';
 import { DEFAULT_CALIBRATION } from '../engine/headPose';
-import type { ActionId, Bindings, GestureProfiles, HeadCalibration, PointerMode } from '../engine/types';
+import { isGazeModel, type GazeModel } from '../engine/gaze';
+import type { ActionId, Bindings, GestureProfiles, HeadCalibration, PointerMode, PointerSource } from '../engine/types';
 import { ACTION_IDS, GESTURE_IDS } from '../engine/types';
 
 export type Lang = 'tr' | 'en';
@@ -23,6 +24,11 @@ export interface Settings {
   profiles: GestureProfiles;
   sides: SideMap;
   bindings: Bindings;
+  pointerSource: PointerSource;
+  /** Eye-tracking model from the 9-point calibration; null = not calibrated. */
+  gazeModel: GazeModel | null;
+  /** Held-out calibration error, share of screen width. */
+  gazeError: number | null;
   pointerMode: PointerMode;
   speed: number;
   smoothing: number;
@@ -67,6 +73,9 @@ export function defaultSettings(): Settings {
     profiles: { ...DEFAULT_PROFILES },
     sides: { ...NO_SWAP },
     bindings: { ...DEFAULT_BINDINGS },
+    pointerSource: 'eyes',
+    gazeModel: null,
+    gazeError: null,
     pointerMode: 'absolute',
     speed: 0.45,
     smoothing: 0.55,
@@ -153,6 +162,9 @@ export function loadSettings(raw: string | null): Settings {
         ? { swapEyes: (s.sides as SideMap).swapEyes === true, swapMouth: (s.sides as SideMap).swapMouth === true }
         : d.sides,
     bindings: validBindings(s.bindings) ?? d.bindings,
+    pointerSource: s.pointerSource === 'head' ? 'head' : 'eyes',
+    gazeModel: isGazeModel(s.gazeModel) ? s.gazeModel : null,
+    gazeError: isGazeModel(s.gazeModel) && isNum(s.gazeError) && s.gazeError >= 0 ? s.gazeError : null,
     pointerMode: s.pointerMode === 'joystick' ? 'joystick' : 'absolute',
     speed: unit(s.speed, d.speed),
     smoothing: unit(s.smoothing, d.smoothing),

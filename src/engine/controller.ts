@@ -6,6 +6,7 @@ import { KEY_COMBOS } from './actions';
 import { GestureDetector, type DetectorFrame, type GestureState } from './detector';
 import { Dwell } from './dwell';
 import { extractGestures, type Blendshapes } from './gestures';
+import { BLINK_LIMIT, blinkLevel, gazeFeatures, predictGaze } from './gaze';
 import { headPose, recenter } from './headPose';
 import { PointerController, scrollVelocity, type PointerSettings } from './pointer';
 import type { ActionId, GestureValues, Vec2 } from './types';
@@ -29,6 +30,10 @@ export interface Frame {
   frozen: boolean;
   dwell: number;
   fps: number;
+  /** Eye-tracking features this frame (null while blinking or without a face). */
+  gazeFeatures: number[] | null;
+  /** Where the gaze model says the user looks (normalized screen), if eye mode is calibrated. */
+  gaze: Vec2 | null;
 }
 
 /** Payload drawn by the overlay window around the real cursor. */
@@ -393,6 +398,15 @@ class Controller {
     const ps: PointerSettings = { mode: s.pointerMode, speed: s.speed, smoothing: s.smoothing };
     if (pose) this.pointer.track(pose, s.calibration, t, ps);
     if (det.expressionActive) this.freezeUntil = t + FREEZE_TAIL_MS;
+
+    // Eye mode (falls back to the head until the eyes are calibrated).
+    const feats = pose && landmarks && blendshapes ? gazeFeatures(landmarks, aspect, pose, blendshapes) : null;
+    const useGaze = s.pointerSource === 'eyes' && s.gazeModel !== null;
+    const gaze = useGaze && feats && s.gazeModel ? predictGaze(s.gazeModel, feats) : null;
+    // Eyelids hide the iris during a blink: hold the pointer instead of letting it dip.
+    if (useGaze && blendshapes && blinkLevel(blendshapes) > BLINK_LIMIT) {
+      this.freezeUntil = Math.max(this.freezeUntil, t + FREEZE_TAIL_MS);
+    }
     const frozen = t < this.freezeUntil;
 
     let dwell = 0;
@@ -403,7 +417,9 @@ class Controller {
         this.updateScroll(t, dtMs, face);
         this.dwell.reset();
       } else {
-        const pos = this.pointer.step(t, ps, face && !frozen);
+        const pos = useGaze
+          ? this.pointer.stepGaze(gaze, t, ps, face && !frozen)
+          : this.pointer.step(t, ps, face && !frozen);
         if (face) this.sendTarget(pos);
         if (s.dwellEnabled && face && !frozen) {
           const px = { x: pos.x * this.screen.width, y: pos.y * this.screen.height };
@@ -457,6 +473,8 @@ class Controller {
       frozen,
       dwell,
       fps: this.fps,
+      gazeFeatures: feats,
+      gaze,
     };
     this.last = frame;
     for (const fn of this.listeners) {

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Ellerini kullanamayan insanlar için baş hareketi ve yüz mimikleriyle tam bilgisayar kontrolü.</b><br>
+  <b>Ellerini kullanamayan insanlar için gözle, baş hareketiyle ve yüz mimikleriyle tam bilgisayar kontrolü.</b><br>
   Sıradan bir web kamerası yeterli. Yapay zekâ cihazda çalışır, görüntü hiçbir yere gitmez.
 </p>
 
@@ -31,7 +31,7 @@ ALS, SMA, omurilik yaralanması, serebral palsi ya da inme sonrası pek çok ins
 
 **Mimik**, bir dizüstü bilgisayarın kamerasını erişilebilir bir faresi olmayan herkes için tam bir kontrol aracına çeviriyor:
 
-- **Başınla imleci yönet.** Nereye bakarsan imleç oraya gider. İstersen joystick modunda başını eğdiğin yöne kayar.
+- **Gözünle ya da başınla imleci yönet.** Göz modunda imleç baktığın yere gider. Baş modunda burnunun yönünü izler; bu en hassas yöntemdir, istersen joystick gibi de çalışır.
 - **Mimiklerinle tıkla.** Ağız açma, kaş kaldırma, gülümseme, göz kırpma gibi 10 farklı mimik 25 farklı eyleme atanabilir (sol/sağ/çift tık, sürükle, kaydır, Enter, slayt geçişi, sesle yazma...).
 - **Konuş.** Konuşamayan kullanıcılar için hazır cümleler ve acil "Yardım edin!" düğmesi bilgisayara sesli olarak söyletilir.
 
@@ -40,6 +40,7 @@ ALS, SMA, omurilik yaralanması, serebral palsi ya da inme sonrası pek çok ins
 | | |
 |---|---|
 | **Kişiye uyarlanan mimik taraması** | Her insan aynı mimikleri yapamaz. Bir dakikadan kısa süren tarama, hangi hareketleri güvenilir yapabildiğini ölçer, kişisel eşikleri hesaplar ve en sık kullanılan eylemi (sol tık) en güvenilir harekete otomatik atar. Hiçbir mimik yapılamıyorsa bekleyerek tıklamayı önerir. |
+| **Göz takibi** | Göz bebeğinin göz içindeki konumu, baş pozu ve MediaPipe'ın bakış değerleri 9 noktalı bir kalibrasyonla birlikte öğrenilir (ridge regresyon). Kalibrasyon sonunda, öğrenmede kullanılmayan noktalarla ölçülmüş dürüst bir sapma tahmini gösterilir. Göz kırparken imleç kıpırdamaz. |
 | **Kısıtlı harekete uyum** | Baş hareket aralığı dört yöne ayrı ayrı ölçülür. Bir yana dönemeyen biri için ekran, yapabildiği aralığa göre ortalanır. Aralık çok darsa joystick modu önerilir. |
 | **Yanlış tıklamaya karşı korumalar** | Mimik oluşurken imleç kilitlenir (yüz kasları başı oynatsa da tık hedefte kalır). Eşikte histerezis ve tutma süresi vardır. Aynı anda oluşan mimiklerde yalnızca en baskın olan tetiklenir. Doğal göz kırpma asla duraklatmayı tetikleyemez. |
 | **Bakım veren dostu** | Fiziksel fare oynatıldığı an Mimik kontrolü bırakır. Tek tuşla acil açma/kapama (Ctrl+Alt+M; doluysa otomatik olarak Ctrl+Alt+Shift+M ya da Ctrl+Alt+F12). |
@@ -64,7 +65,7 @@ ALS, SMA, omurilik yaralanması, serebral palsi ya da inme sonrası pek çok ins
 
 1. [Son sürümden](https://github.com/Cafu1107/mimik/releases/latest) `Mimik_x64-setup.exe` dosyasını indirip kur (yönetici izni gerekmez).
 2. Mimik'i aç ve **Kamerayı aç ve başla**'ya tıkla.
-3. **Kurulum** ekranında baş aralığını ölç, ardından mimik taramasını yap. Sonra **Kontrolü başlat**.
+3. **Kurulum** ekranında göz kalibrasyonunu yap (ya da **Baş** modunu seçip baş aralığını ölç), ardından mimik taramasını yap. Sonra **Kontrolü başlat**.
 
 > Windows "bilinmeyen yayıncı" uyarısı gösterirse **Ek bilgi > Yine de çalıştır** de. Uygulama imzalanmamış, açık kaynak bir projedir.
 
@@ -73,7 +74,7 @@ ALS, SMA, omurilik yaralanması, serebral palsi ya da inme sonrası pek çok ins
 ```mermaid
 flowchart LR
   A[Web kamerası] --> B[MediaPipe Face Landmarker<br/>478 nokta + 52 mimik değeri]
-  B --> C[Baş pozu<br/>yüz düzleminde, eğilmeye duyarsız]
+  B --> C[Bakış ya da baş pozu<br/>göz bebeği + baş, kişiye kalibre]
   B --> D[Mimik seviyeleri<br/>kişisel dinlenme ve tepe değerine göre]
   C --> E[One Euro filtresi + kalibrasyon]
   D --> F[Histerezis + tutma süresi + baskın mimik seçimi]
@@ -83,12 +84,14 @@ flowchart LR
 ```
 
 - **Görü:** MediaPipe Face Landmarker, WebView2 içinde WebAssembly ve GPU ile çalışır. Model ve çalışma zamanı uygulamanın içinde gelir, internet gerekmez.
+- **Göz takibi:** Her iki gözde göz bebeğinin göz köşelerine göre konumu, baş pozu ve bakış değerleri tek bir özellik vektörü olur. 9 noktalı kalibrasyon bunu ekran konumuna eşleyen bir ridge regresyon modeli öğrenir.
 - **Baş pozu:** Burun ucunun yanak kenarlarının orta noktasına göre konumu, yüzün kendi eksenlerinde ölçülür. Böylece başı yana yatırmak ya da kameraya yaklaşmak imleci oynatmaz.
 - **Yumuşatma:** Kamera saniyede yaklaşık 30 kare verir. One Euro filtresi titremeyi yok eder, Rust tarafındaki 125 Hz motor imleci kareler arasında akıcı biçimde kaydırır.
 - **Giriş:** Rust (Tauri 2) gerçek Windows imlecini ve tıklamalarını `SendInput` ile üretir. Kontrol kapalıyken tıklama ve tuş komutları reddedilir.
 
 ## Özellik listesi
 
+- **Göz ile imleç**: tam ekran 9 noktalı kalibrasyon, sapma tahmini, göz kırparken imleç kilidi
 - Baş ile imleç: **işaret et** (mutlak) ve **joystick** modları, hız ve yumuşatma ayarları
 - 10 mimik × 25 eylem, her eşleme için ayrı tutma süresi, genel hassasiyet ayarı
 - Kişiye uyarlanan **mimik taraması** ve otomatik eşleme önerisi, kameranın sağ/sol algısını otomatik düzeltme
@@ -106,6 +109,12 @@ flowchart LR
 <summary>Kamera açılmıyor</summary>
 
 Windows Ayarları > Gizlilik ve güvenlik > Kamera bölümünde "Masaüstü uygulamalarının kameraya erişmesine izin ver" açık olmalı. Kamerayı başka bir uygulama (Zoom, Teams) kullanıyorsa önce onu kapat.
+</details>
+
+<details>
+<summary>Göz takibi sapıyor ya da titriyor</summary>
+
+Web kamerasıyla göz takibi baş takibinden daha az hassastır. Yüzünü önden ve iyi aydınlat, kameraya aynı uzaklıkta otur ve göz kalibrasyonunu bu pozisyonda yeniden yap. Kalibrasyon sonunda tahmini sapma gösterilir. Sapma yüksekse **Baş** modu daha hassastır (Ayarlar > İmleç).
 </details>
 
 <details>

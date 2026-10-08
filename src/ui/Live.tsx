@@ -70,6 +70,30 @@ export function PointerPad() {
     const w = c.width;
     const h = c.height;
     const dpr = window.devicePixelRatio || 1;
+    const settings = useSettings.getState();
+    if (settings.pointerSource === 'eyes' && settings.gazeModel) {
+      // Eye mode: the box is the screen, the dot is where the gaze lands.
+      const bw = w * 0.86;
+      const bh = bw * (9 / 16);
+      const bx = (w - bw) / 2;
+      const by = (h - bh) / 2;
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.strokeStyle = line;
+      ctx.setLineDash([]);
+      ctx.strokeRect(bx, by, bw, bh);
+      if (!f.gaze) return;
+      const gx = bx + Math.max(0, Math.min(1, f.gaze.x)) * bw;
+      const gy = by + Math.max(0, Math.min(1, f.gaze.y)) * bh;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 7 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.lineWidth = 2 * dpr;
+      ctx.strokeStyle = dot;
+      ctx.stroke();
+      return;
+    }
     const span = 1.4; // pad edge = 140% of the comfortable range
     const box = (w / 2) * (1 / span);
     ctx.clearRect(0, 0, w, h);

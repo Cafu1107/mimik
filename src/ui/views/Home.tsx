@@ -9,8 +9,12 @@ import { LiveMeter, PointerPad } from '../Live';
 
 export function Home() {
   const t = useT();
+  const source = useSettings((s) => s.pointerSource);
+  const gazeReady = useSettings((s) => s.gazeModel !== null);
   const calibrated = useSettings((s) => s.calibrated);
   const scanned = useSettings((s) => s.scanned);
+  const eyes = source === 'eyes' && gazeReady;
+  const sourceReady = source === 'eyes' ? gazeReady : calibrated;
   const bindings = useSettings((s) => s.bindings);
   const control = useRuntime((s) => s.control);
   const scroll = useRuntime((s) => s.scroll);
@@ -24,7 +28,7 @@ export function Home() {
         <p>{t('app.tagline')}</p>
       </header>
 
-      {(!calibrated || !scanned) && (
+      {(!sourceReady || !scanned) && (
         <div className="banner">
           <div className="grow">
             <b>{t('home.setupBanner.title')}</b>
@@ -44,16 +48,23 @@ export function Home() {
         <div className="side-stack">
           <div className="panel">
             <div className="panel-title">
-              <span>{t('home.head')}</span>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => controller.recenter()}>
-                <CrosshairSimpleIcon size={16} weight="bold" />
-                {t('home.recenter')}
-              </button>
+              <span>{eyes ? t('home.gaze') : t('home.head')}</span>
+              {!eyes && (
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => controller.recenter()}>
+                  <CrosshairSimpleIcon size={16} weight="bold" />
+                  {t('home.recenter')}
+                </button>
+              )}
             </div>
             <div className="pad-wrap">
               <PointerPad />
-              <p className="panel-hint">{t('home.headHint')}</p>
+              <p className="panel-hint">{eyes ? t('home.gazeHint') : t('home.headHint')}</p>
             </div>
+            {source === 'eyes' && !gazeReady && (
+              <p className="panel-hint" style={{ marginTop: 12 }}>
+                {t('home.needGaze')}
+              </p>
+            )}
           </div>
 
           <div className="panel">

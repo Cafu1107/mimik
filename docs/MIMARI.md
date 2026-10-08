@@ -21,6 +21,11 @@ Burun ucu (nokta 1) ile yanak kenarlarının (234, 454) orta noktası arasındak
 - kafayı döndürmeden kaydırmak
 imleci oynatmaz. Yalnızca baş dönüşü (yaw) ve eğimi (pitch) ölçülür.
 
+### Göz takibi (`gaze.ts`)
+Her karede bir özellik vektörü çıkarılır: iki gözde göz bebeği merkezinin (468, 473) göz köşelerinin (33-133, 362-263) orta noktasına göre konumu (göz genişliği biriminde, göz ekseninde ve ona dik), baş pozu (x, y) ve MediaPipe'ın `eyeLook*` değerlerinden yatay ve dikey bakış skoru. Göz kırpma eşiğinin (0,42) üstünde özellik üretilmez ve imleç kilitlenir.
+
+9 noktalı tam ekran kalibrasyonda her noktada 0,8 sn bekleme, 1,3 sn örnekleme yapılır. Özellikler standartlaştırılır, ekran x ve y için ayrı ridge regresyon çözülür (sapma terimi küçültülmez). Doğruluk, her nokta için o nokta hariç eğitilen modelle tahmin yapılarak (birini dışarıda bırak) ölçülür ve ekran genişliği oranı olarak saklanır. Ne gözler ne baş noktalar arasında hareket etmediyse kalibrasyon reddedilir. Çalışırken tahmin, göz için ayarlanmış bir One Euro filtresinden geçer.
+
 ### Kalibrasyon
 Beş adım: merkez, sağ, sol, yukarı, aşağı. Merkez medyan ile, her yönün aralığı merkeze göre mutlak sapmanın 90. yüzdelik değeriyle, yönün işareti ise büyük sapmaların medyan işaretiyle bulunur. Böylece:
 - kamera ayna görüntüsü verse de yön kendiliğinden doğru çıkar,
@@ -65,7 +70,7 @@ MediaPipe'ın 52 blendshape değerinden 10 mimik türetilir. Göz kırpma, iki g
 
 ## Test
 
-- `npm test`: 46 Vitest testi (baş pozu, kalibrasyon, filtre, işaretçi, algılayıcı, bekleme ile tıklama, tarama, ayarlar, çeviriler, eylemler).
+- `npm test`: 54 Vitest testi (göz takibi modeli, baş pozu, kalibrasyon, filtre, işaretçi, algılayıcı, bekleme ile tıklama, tarama, ayarlar, çeviriler, eylemler).
 - `cargo test`: kısayol ayrıştırıcı ve gömülü dosya denetimi.
 - `mimik.exe --verify-assets dist`: release exe'sinin içine gömülü her dosyayı çözüp `dist/` ile bayt bayt karşılaştırır (pencere açmaz). Release iş akışı kurulum dosyasını ancak bu denetim geçerse yayınlar. Geliştirme bilgisayarındaki kararsız derlemelerden kalan bozuk bir ara çıktı bir kez JS/WASM dosyalarını bozmuştu; bu denetim yakaladı.
 - `scripts/e2e/`: Chrome'un sahte kamerasıyla kamera, model, kalibrasyon hatası ve tarama akışının uçtan uca testi.

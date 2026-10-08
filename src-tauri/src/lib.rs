@@ -224,6 +224,21 @@ fn set_compact(
     Ok(())
 }
 
+/// Eye calibration shows its targets across the whole primary monitor, the
+/// same area the pointer is mapped onto.
+#[tauri::command]
+fn set_fullscreen(app: AppHandle, window: WebviewWindow, on: bool) -> Result<(), String> {
+    if on {
+        let s = primary_screen(&app)?;
+        window
+            .set_fullscreen_on_monitor(PhysicalPosition::new(f64::from(s.x), f64::from(s.y)))
+            .map_err(err)?;
+        window.set_focus().map_err(err)
+    } else {
+        window.set_fullscreen(false).map_err(err)
+    }
+}
+
 #[tauri::command]
 fn bring_to_front(window: WebviewWindow) -> Result<(), String> {
     if window.is_minimized().unwrap_or(false) {
@@ -401,6 +416,7 @@ pub fn run() {
             set_compact,
             bring_to_front,
             hotkey_label,
+            set_fullscreen,
         ])
         .run(context)
         .expect("error while running Mimik");

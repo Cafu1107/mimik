@@ -304,8 +304,10 @@ kbd {
 
 .keys {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  row-gap: 4px;
   white-space: nowrap;
 }
 
@@ -1456,5 +1458,84 @@ select {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---------- Eye calibration ---------- */
+
+.gaze-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--stage);
+  color: var(--stage-ink);
+  cursor: none;
+}
+
+.gaze-text {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.gaze-text b {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.gaze-text span {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--stage-ink) 65%, transparent);
+}
+
+.gaze-dot {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gaze-dot {
+    transition:
+      left 600ms var(--ease-out),
+      top 600ms var(--ease-out);
+  }
+}
+
+.gaze-dot i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ink);
+  transform: translate(-50%, -50%);
+}
+
+.gaze-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+}
+
+/* The ring closes in on the centre while samples are taken: "keep looking". */
+.gaze-ring.shrink {
+  animation: gaze-shrink 1300ms linear forwards;
+}
+
+@keyframes gaze-shrink {
+  to {
+    transform: scale(0.3);
+    opacity: 0.4;
   }
 }
