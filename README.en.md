@@ -39,7 +39,7 @@ Many people living with ALS, SMA, spinal cord injury, cerebral palsy or the effe
 
 | | |
 |---|---|
-| **An expression scan that adapts to the person** | Not everyone can make the same movements. A 50-second scan measures which ones you can make reliably, computes personal thresholds and gives the most frequent action (left click) to your most reliable movement. If no expression is usable it recommends dwell clicking. |
+| **An expression scan that adapts to the person** | Not everyone can make the same movements. A scan of under a minute measures which ones you can make reliably, computes personal thresholds and gives the most frequent action (left click) to your most reliable movement. If no expression is usable it recommends dwell clicking. |
 | **Works with limited movement** | Head range is measured separately in four directions. For someone who cannot turn to one side, the screen is centred on the range they do have; if the range is very small, joystick mode is suggested. |
 | **Guards against accidental clicks** | The pointer locks while an expression forms (so the click lands on target even if facial muscles move the head). Thresholds use hysteresis and hold times. When several expressions happen at once, only the dominant one fires. A natural blink can never trigger pause. |
 | **Caregiver friendly** | Moving the physical mouse instantly takes control back. One-key emergency on/off (Ctrl+Alt+M; if another app owns it, Ctrl+Alt+Shift+M or Ctrl+Alt+F12). |

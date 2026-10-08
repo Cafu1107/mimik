@@ -84,7 +84,7 @@ export const tr = {
   'setup.cal.note.smallRange': 'Hareket aralığın dar. Joystick modu daha rahat olabilir.',
   'setup.cal.useJoystick': 'Joystick moduna geç',
   'setup.scan.title': 'Mimik taraması',
-  'setup.scan.body': 'Her mimiği iki üç kez yap. Mimik, hangilerini güvenle yapabildiğini ölçer ve eylemleri en güvenilir olanlara dağıtır. Yaklaşık 50 saniye.',
+  'setup.scan.body': 'Her mimiği iki üç kez yap. Mimik, hangilerini güvenle yapabildiğini ölçer ve eylemleri en güvenilir olanlara dağıtır. Bir dakikadan kısa sürer.',
   'setup.scan.start': 'Taramayı başlat',
   'setup.scan.redo': 'Yeniden tara',
   'setup.scan.done': 'Tarandı',

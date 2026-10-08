@@ -86,7 +86,7 @@ export const en: Record<Key, string> = {
   'setup.cal.note.smallRange': 'Your range of motion is small. Joystick mode may be more comfortable.',
   'setup.cal.useJoystick': 'Switch to joystick mode',
   'setup.scan.title': 'Expression scan',
-  'setup.scan.body': 'Make each expression two or three times. Mimik measures which ones you can make reliably and gives actions to the most reliable. About 50 seconds.',
+  'setup.scan.body': 'Make each expression two or three times. Mimik measures which ones you can make reliably and gives actions to the most reliable. Takes under a minute.',
   'setup.scan.start': 'Start scan',
   'setup.scan.redo': 'Scan again',
   'setup.scan.done': 'Scanned',

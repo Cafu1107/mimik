@@ -39,7 +39,7 @@ ALS, SMA, omurilik yaralanması, serebral palsi ya da inme sonrası pek çok ins
 
 | | |
 |---|---|
-| **Kişiye uyarlanan mimik taraması** | Her insan aynı mimikleri yapamaz. 50 saniyelik tarama, hangi hareketleri güvenilir yapabildiğini ölçer, kişisel eşikleri hesaplar ve en sık kullanılan eylemi (sol tık) en güvenilir harekete otomatik atar. Hiçbir mimik yapılamıyorsa bekleyerek tıklamayı önerir. |
+| **Kişiye uyarlanan mimik taraması** | Her insan aynı mimikleri yapamaz. Bir dakikadan kısa süren tarama, hangi hareketleri güvenilir yapabildiğini ölçer, kişisel eşikleri hesaplar ve en sık kullanılan eylemi (sol tık) en güvenilir harekete otomatik atar. Hiçbir mimik yapılamıyorsa bekleyerek tıklamayı önerir. |
 | **Kısıtlı harekete uyum** | Baş hareket aralığı dört yöne ayrı ayrı ölçülür. Bir yana dönemeyen biri için ekran, yapabildiği aralığa göre ortalanır. Aralık çok darsa joystick modu önerilir. |
 | **Yanlış tıklamaya karşı korumalar** | Mimik oluşurken imleç kilitlenir (yüz kasları başı oynatsa da tık hedefte kalır). Eşikte histerezis ve tutma süresi vardır. Aynı anda oluşan mimiklerde yalnızca en baskın olan tetiklenir. Doğal göz kırpma asla duraklatmayı tetikleyemez. |
 | **Bakım veren dostu** | Fiziksel fare oynatıldığı an Mimik kontrolü bırakır. Tek tuşla acil açma/kapama (Ctrl+Alt+M; doluysa otomatik olarak Ctrl+Alt+Shift+M ya da Ctrl+Alt+F12). |

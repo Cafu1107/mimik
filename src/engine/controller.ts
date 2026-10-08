@@ -128,7 +128,24 @@ class Controller {
     if (useSettings.getState().onboarded) void this.startCamera();
   }
 
-  async startCamera(deviceId?: string | null): Promise<boolean> {
+  /**
+   * Starts (or switches) the camera. Calls are serialized: two overlapping
+   * starts (e.g. the emergency hotkey during app start-up) would otherwise
+   * leave an orphaned camera stream running.
+   */
+  startCamera(deviceId?: string | null): Promise<boolean> {
+    const run = this.cameraQueue.then(() => this.doStartCamera(deviceId));
+    this.cameraQueue = run.catch(() => false);
+    return run;
+  }
+
+  private cameraQueue: Promise<boolean> = Promise.resolve(true);
+
+  private async doStartCamera(deviceId?: string | null): Promise<boolean> {
+    // A queued plain restart is pointless if a previous one already succeeded.
+    if (deviceId === undefined && useRuntime.getState().camera === 'ready' && this.vision?.active && !this.restarting) {
+      return true;
+    }
     if (!this.vision) {
       this.vision = new Vision();
       this.vision.onFrame = (f) => this.onFrame(f);
