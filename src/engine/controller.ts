@@ -7,6 +7,7 @@ import { GestureDetector, type DetectorFrame, type GestureState } from './detect
 import { Dwell } from './dwell';
 import { extractGestures, type Blendshapes } from './gestures';
 import { BLINK_LIMIT, blinkLevel, gazeFeatures, predictGaze } from './gaze';
+import { GazeTracker } from './gazeTracker';
 import { headPose, recenter } from './headPose';
 import { PointerController, scrollVelocity, type PointerSettings } from './pointer';
 import type { ActionId, GestureValues, Vec2 } from './types';
@@ -32,7 +33,7 @@ export interface Frame {
   fps: number;
   /** Eye-tracking features this frame (null while blinking or without a face). */
   gazeFeatures: number[] | null;
-  /** Where the gaze model says the user looks (normalized screen), if eye mode is calibrated. */
+  /** Stabilized gaze point (normalized screen) when eye mode is calibrated. */
   gaze: Vec2 | null;
 }
 
@@ -67,6 +68,7 @@ class Controller {
   private vision: Vision | null = null;
   private detector = new GestureDetector();
   private pointer = new PointerController();
+  private gazeTracker = new GazeTracker();
   private dwell = new Dwell();
   private listeners = new Set<Listener>();
   private screen: ScreenInfo = { x: 0, y: 0, width: 1920, height: 1080, scale: 1 };
@@ -216,6 +218,7 @@ class Controller {
       return;
     }
     this.pointer.reset();
+    this.gazeTracker.reset();
     this.detector.reset();
     this.dwell.reset();
     this.lastSent = null;
@@ -261,6 +264,7 @@ class Controller {
       setRuntime({ control: 'paused' });
     } else if (c === 'paused') {
       this.pointer.reset();
+      this.gazeTracker.reset();
       setRuntime({ control: 'active' });
     }
   }
@@ -329,6 +333,11 @@ class Controller {
         if (combo) native.keys(combo);
       }
     }
+  }
+
+  private gazeSettings() {
+    const s = useSettings.getState();
+    return { fine: s.gazeFine, speed: s.speed, aspect: this.screen.height / Math.max(this.screen.width, 1) };
   }
 
   private sendTarget(p: Vec2): void {
@@ -402,7 +411,7 @@ class Controller {
     // Eye mode (falls back to the head until the eyes are calibrated).
     const feats = pose && landmarks && blendshapes ? gazeFeatures(landmarks, aspect, pose, blendshapes) : null;
     const useGaze = s.pointerSource === 'eyes' && s.gazeModel !== null;
-    const gaze = useGaze && feats && s.gazeModel ? predictGaze(s.gazeModel, feats) : null;
+    const gazeRaw = useGaze && feats && s.gazeModel ? predictGaze(s.gazeModel, feats) : null;
     // Eyelids hide the iris during a blink: hold the pointer instead of letting it dip.
     if (useGaze && blendshapes && blinkLevel(blendshapes) > BLINK_LIMIT) {
       this.freezeUntil = Math.max(this.freezeUntil, t + FREEZE_TAIL_MS);
@@ -411,15 +420,22 @@ class Controller {
 
     let dwell = 0;
     const fired = [...det.fired];
+    const pointerLive = ctl === 'active' && !rt.override && !rt.scroll;
+    if (useGaze && !pointerLive) this.gazeTracker.update(gazeRaw, this.pointer.offset, t, this.gazeSettings(), false);
     if (ctl === 'active' && !rt.override) {
       if (rt.scroll) {
         this.pointer.step(t, ps, false);
         this.updateScroll(t, dtMs, face);
         this.dwell.reset();
       } else {
-        const pos = useGaze
-          ? this.pointer.stepGaze(gaze, t, ps, face && !frozen)
-          : this.pointer.step(t, ps, face && !frozen);
+        let pos: Vec2;
+        if (useGaze) {
+          this.pointer.step(t, ps, false);
+          pos = this.gazeTracker.update(gazeRaw, this.pointer.offset, t, this.gazeSettings(), face && !frozen);
+          this.pointer.place(pos);
+        } else {
+          pos = this.pointer.step(t, ps, face && !frozen);
+        }
         if (face) this.sendTarget(pos);
         if (s.dwellEnabled && face && !frozen) {
           const px = { x: pos.x * this.screen.width, y: pos.y * this.screen.height };
@@ -474,7 +490,7 @@ class Controller {
       dwell,
       fps: this.fps,
       gazeFeatures: feats,
-      gaze,
+      gaze: useGaze ? this.gazeTracker.gaze : null,
     };
     this.last = frame;
     for (const fn of this.listeners) {

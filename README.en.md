@@ -40,7 +40,7 @@ Many people living with ALS, SMA, spinal cord injury, cerebral palsy or the effe
 | | |
 |---|---|
 | **An expression scan that adapts to the person** | Not everyone can make the same movements. A scan of under a minute measures which ones you can make reliably, computes personal thresholds and gives the most frequent action (left click) to your most reliable movement. If no expression is usable it recommends dwell clicking. |
-| **Eye tracking** | Iris position inside each eye, head pose and MediaPipe's eye-look scores are learned together through a 9-point calibration (ridge regression). Afterwards Mimik shows an honest error estimate measured on points left out of training. The pointer holds still while you blink. |
+| **Eye tracking** | The eyes throw the pointer near the target, small head movements place it exactly (MAGIC pointing). While the eyes rest on something the pointer holds still; it jumps only when you really look elsewhere. The model learns iris position, eyelid opening, head pose and MediaPipe's eye-look scores through a 9-point calibration and reports an error estimate measured on points left out of training. A **Test gaze** screen shows where you look, live. |
 | **Works with limited movement** | Head range is measured separately in four directions. For someone who cannot turn to one side, the screen is centred on the range they do have; if the range is very small, joystick mode is suggested. |
 | **Guards against accidental clicks** | The pointer locks while an expression forms (so the click lands on target even if facial muscles move the head). Thresholds use hysteresis and hold times. When several expressions happen at once, only the dominant one fires. A natural blink can never trigger pause. |
 | **Caregiver friendly** | Moving the physical mouse instantly takes control back. One-key emergency on/off (Ctrl+Alt+M; if another app owns it, Ctrl+Alt+Shift+M or Ctrl+Alt+F12). |
@@ -91,7 +91,7 @@ flowchart LR
 
 ## Features
 
-- **Eye pointer**: full-screen 9-point calibration, error estimate, pointer hold during blinks
+- **Eye pointer**: look to jump + head to fine-tune, fixation filter, full-screen 9-point calibration, error estimate, live gaze test, pointer hold during blinks
 - Head pointer: **point** (absolute) and **joystick** modes, speed and smoothing
 - 10 expressions × 25 actions, a hold time per mapping, global sensitivity
 - Personal **expression scan** with a suggested mapping; automatic fix for cameras that report left and right mirrored
@@ -114,7 +114,7 @@ In Windows Settings > Privacy & security > Camera, "Let desktop apps access your
 <details>
 <summary>Eye tracking is off target or jittery</summary>
 
-Webcam eye tracking is less precise than head tracking. Light your face from the front, sit at the same distance from the camera and redo the eye calibration in that position. The calibration shows its estimated error. If it is high, **Head** mode is more precise (Settings > Pointer).
+Webcam eye tracking is coarse: across the whole screen the iris moves only a few camera pixels. So Mimik uses the eyes to throw the pointer near the target and small head movements to place it exactly (Settings > Pointer > Fine-tune with the head). Light your face from the front, calibrate in the position you will use, and check the result on the **Test gaze** screen. If it is still hard, **Head** mode is the most precise method.
 </details>
 
 <details>

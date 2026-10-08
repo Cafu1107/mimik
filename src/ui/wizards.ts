@@ -256,9 +256,9 @@ export function useScanWizard(): ScanWizard {
 
 /* ---------------- Eye calibration ---------------- */
 
-/** Time for the eyes to reach a new dot before samples count. */
-const GAZE_MOVE_MS = 800;
-const GAZE_COLLECT_MS = 1300;
+/** Time for the eyes to reach and settle on a new dot before samples count. */
+export const GAZE_MOVE_MS = 1000;
+export const GAZE_COLLECT_MS = 1500;
 
 export type GazeOutcome = { ok: true; error: number } | { ok: false; issue: GazeIssue };
 

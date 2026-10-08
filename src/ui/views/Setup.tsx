@@ -1,11 +1,13 @@
-import { ArrowsOutCardinalIcon, CheckCircleIcon, EyeIcon, ScanIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { ArrowsOutCardinalIcon, CheckCircleIcon, CrosshairIcon, EyeIcon, ScanIcon } from '@phosphor-icons/react';
+import { useCallback, useEffect, useState } from 'react';
 import { GESTURE_IDS } from '../../engine/types';
 import { useT } from '../../i18n';
 import { useRuntime } from '../../state/runtime';
 import { useSettings } from '../../state/settings';
 import { CameraStage } from '../CameraStage';
-import { GazeLayer } from '../GazeLayer';
+import { native } from '../../native/bridge';
+import { setRuntime } from '../../state/runtime';
+import { GazeLayer, GazeTestLayer } from '../GazeLayer';
 import { Notice, QualityBadge, Segmented } from '../kit';
 import { CAL_STEPS, SCAN_STEPS, useCalibrationWizard, useGazeWizard, useScanWizard } from '../wizards';
 
@@ -34,7 +36,20 @@ export function Setup() {
   const scanned = useSettings((s) => s.scanned);
   const set = useSettings((s) => s.set);
   const [applied, setApplied] = useState(false);
-  const busy = cal.running || scan.running || gaze.running;
+  const [testing, setTesting] = useState(false);
+  const busy = cal.running || scan.running || gaze.running || testing;
+
+  const openTest = () => {
+    if (blocked || busy) return;
+    setTesting(true);
+    setRuntime({ busy: 'gaze' });
+    void native.fullscreen(true)?.catch(() => {});
+  };
+  const closeTest = useCallback(() => {
+    setTesting(false);
+    if (useRuntime.getState().busy === 'gaze') setRuntime({ busy: null });
+    void native.fullscreen(false)?.catch(() => {});
+  }, []);
   const blocked = control !== 'off' || camera !== 'ready';
 
   // A camera failure mid-way cancels the wizard instead of leaving it hanging.
@@ -50,6 +65,18 @@ export function Setup() {
   }, [camera, cancelCal, cancelScan, cancelGaze]);
 
   useEffect(() => setApplied(false), [scan.result]);
+  useEffect(() => {
+    if (testing && camera !== 'ready') closeTest();
+  }, [testing, camera, closeTest]);
+  useEffect(
+    () => () => {
+      if (useRuntime.getState().busy === 'gaze') {
+        setRuntime({ busy: null });
+        void native.fullscreen(false)?.catch(() => {});
+      }
+    },
+    [],
+  );
 
   const highlight = scan.step?.kind === 'gesture' ? scan.step.gesture : null;
   const calIndex = cal.step ? CAL_STEPS.findIndex((s) => s.id === cal.step) : -1;
@@ -72,6 +99,7 @@ export function Setup() {
 
       {control !== 'off' && <Notice>{t('setup.busyControl')}</Notice>}
       {gaze.running && <GazeLayer index={gaze.index} collecting={gaze.collecting} onCancel={gaze.cancel} />}
+      {testing && <GazeTestLayer onClose={closeTest} />}
 
       <div className="setup-grid">
         <CameraStage highlight={highlight}>
@@ -159,6 +187,12 @@ export function Setup() {
                     <EyeIcon size={18} weight="bold" />
                     {gazeReady ? t('setup.gaze.redo') : t('setup.gaze.start')}
                   </button>
+                  {gazeReady && (
+                    <button type="button" className="btn btn-primary" disabled={blocked || busy} onClick={openTest}>
+                      <CrosshairIcon size={18} weight="bold" />
+                      {t('setup.gaze.test')}
+                    </button>
+                  )}
                 </div>
               </>
             ) : (

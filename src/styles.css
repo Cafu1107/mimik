@@ -1539,3 +1539,34 @@ select {
     opacity: 0.4;
   }
 }
+
+/* Gaze test: faint reference marks and the live, stabilized gaze point. */
+.gaze-mark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgb(238 240 235 / 0.35);
+  transform: translate(-50%, -50%);
+}
+
+.gaze-live {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(198 241 53 / 0.25);
+  border: 3px solid var(--accent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gaze-live {
+    transition:
+      left 120ms linear,
+      top 120ms linear;
+  }
+}

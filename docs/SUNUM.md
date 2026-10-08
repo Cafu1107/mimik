@@ -52,7 +52,7 @@ Benzer açık kaynak projeler de var (örneğin Google'ın Project Gameface'i). 
 
 ## Olası jüri soruları
 
-**Göz takibi ne kadar doğru?** Kalibrasyon sonunda gösterilen sapma, modelin öğrenirken görmediği noktalar üzerinden ölçülür, yani gerçekçi bir tahmindir. Web kamerasıyla göz takibi özel göz izleme cihazlarından daha az hassastır; bu yüzden arayüz büyük hedeflerle tasarlandı, göz kırparken imleç kilitlenir ve en hassas yöntem olan baş modu tek tıkla seçilebilir.
+**Göz takibi ne kadar doğru?** Web kamerasında göz bebeği tüm ekran boyunca yalnızca birkaç piksel kayar, bu yüzden tek başına kabadır. Mimik bunu HCI literatüründeki MAGIC pointing yaklaşımıyla çözer: göz imleci hedefin yakınına atar, küçük baş hareketi tam yerine oturtur. Göz sabitken imleç kıpırdamaz. Kalibrasyonun gösterdiği sapma, modelin öğrenirken görmediği noktalar üzerinden ölçülür.
 
 **Işık kötüyse ne olur?** Yüz algılanamazsa imleç olduğu yerde kalır ve hiçbir tık tetiklenmez. Ekranda "Yüzünü kameraya göster" uyarısı çıkar. Yani kötü ışık yanlış tıklamaya değil, beklemeye yol açar.
 

@@ -101,7 +101,7 @@ try {
   await c.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Göz kalibrasyonunu başlat')).click()`);
   await sleep(1500);
   check(await c.evaluate(`!!document.querySelector('.gaze-layer .gaze-dot')`), 'eye calibration shows full-screen targets');
-  await sleep(18_500);
+  await sleep(23_500);
   check(await c.evaluate(`!document.querySelector('.gaze-layer')`), 'eye calibration finishes and closes');
   const gazeNotice = await c.evaluate(`[...document.querySelectorAll('.notice')].map((n) => n.textContent).join(' ')`);
   check(/takip etmedi|görülemedi/i.test(gazeNotice), 'still eyes are rejected with a clear message', gazeNotice.slice(0, 80));

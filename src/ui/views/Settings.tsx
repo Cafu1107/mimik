@@ -70,6 +70,14 @@ export function SettingsView() {
               {s.pointerSource === 'eyes' ? t('source.eyes.hint') : t('source.head.hint')}
             </span>
           </div>
+          {s.pointerSource === 'eyes' && (
+            <ToggleRow
+              label={t('settings.gazeFine')}
+              hint={t('settings.gazeFine.hint')}
+              checked={s.gazeFine}
+              onChange={(v) => s.set({ gazeFine: v })}
+            />
+          )}
           {s.pointerSource === 'head' && (
           <div className="setting">
             <span className="field-label">{t('settings.mode')}</span>
@@ -87,7 +95,7 @@ export function SettingsView() {
             </span>
           </div>
           )}
-          {s.pointerSource === 'head' && (
+          {(s.pointerSource === 'head' || s.gazeFine) && (
             <Slider
               label={t('settings.speed')}
               value={s.speed}

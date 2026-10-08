@@ -29,6 +29,8 @@ export interface Settings {
   gazeModel: GazeModel | null;
   /** Held-out calibration error, share of screen width. */
   gazeError: number | null;
+  /** Eye mode: small head movements fine-tune the pointer around where the eyes look. */
+  gazeFine: boolean;
   pointerMode: PointerMode;
   speed: number;
   smoothing: number;
@@ -76,6 +78,7 @@ export function defaultSettings(): Settings {
     pointerSource: 'eyes',
     gazeModel: null,
     gazeError: null,
+    gazeFine: true,
     pointerMode: 'absolute',
     speed: 0.45,
     smoothing: 0.55,
@@ -165,6 +168,7 @@ export function loadSettings(raw: string | null): Settings {
     pointerSource: s.pointerSource === 'head' ? 'head' : 'eyes',
     gazeModel: isGazeModel(s.gazeModel) ? s.gazeModel : null,
     gazeError: isGazeModel(s.gazeModel) && isNum(s.gazeError) && s.gazeError >= 0 ? s.gazeError : null,
+    gazeFine: s.gazeFine !== false,
     pointerMode: s.pointerMode === 'joystick' ? 'joystick' : 'absolute',
     speed: unit(s.speed, d.speed),
     smoothing: unit(s.smoothing, d.smoothing),
