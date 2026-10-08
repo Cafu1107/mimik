@@ -3,7 +3,8 @@
 Hands-free computer control (head pointer + facial-expression clicks) for people who cannot use their hands. Tauri 2 desktop app, Windows-first. UI is Turkish + English.
 
 ## Layout
-- `src/engine/` framework-free core (head pose, calibration, One Euro, detector, capability scan, dwell, controller). All logic is unit tested in `engine.test.ts`.
+- `src/engine/` framework-free core (head pose, calibration, One Euro, detector, capability scan, dwell, controller). All logic is unit tested in `engine.test.ts` and `gaze.test.ts`.
+- Eye mode: `gaze.ts` (features → ridge regression, std floors, z-clipping, outlier cleaning, leave-one-point-out error) and `gazeTracker.ts` (fixation median + jump rule, optional head fine-tune = MAGIC pointing). Webcam gaze is inherently coarse; never feed raw predictions straight to the cursor.
 - `src/ui/` React views; per-frame drawing goes through `useFrame` + refs, never React state.
 - `src/overlay/` click-through full-screen cursor ring window.
 - `src-tauri/src/input.rs` 125 Hz cursor engine + `SendInput`; refuses clicks/keys while control is off.
