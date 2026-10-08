@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Copied from node_modules by scripts/copy-mediapipe.mjs
+public/mediapipe/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

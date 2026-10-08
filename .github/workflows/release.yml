@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build
+
+      # Every embedded frontend file must match dist/ byte for byte.
+      - name: Verify the built app
+        run: node scripts/e2e/verify-bundle.mjs
+        timeout-minutes: 5
+
+      - name: Collect installer
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Copy-Item $setup.FullName Mimik_x64-setup.exe
+          $hash = (Get-FileHash Mimik_x64-setup.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Mimik_x64-setup.exe" | Out-File -Encoding ascii Mimik_x64-setup.exe.sha256
+          # Release notes = this version's CHANGELOG section.
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          $lines = Get-Content CHANGELOG.md
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($version))\b").LineNumber
+          if ($start) {
+            $rest = $lines[$start..($lines.Length - 1)]
+            $end = ($rest | Select-String -Pattern '^## ' | Select-Object -First 1).LineNumber
+            $notes = if ($end) { $rest[0..($end - 2)] } else { $rest }
+          } else { $notes = @('See CHANGELOG.md') }
+          $notes | Out-File -Encoding utf8 notes.md
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ github.ref_name }}" > /dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" Mimik_x64-setup.exe Mimik_x64-setup.exe.sha256 --clobber
+          else
+            gh release create "${{ github.ref_name }}" Mimik_x64-setup.exe Mimik_x64-setup.exe.sha256 \
+              --title "Mimik ${{ github.ref_name }}" --notes-file notes.md
+          fi
