@@ -25,11 +25,21 @@ const files = [];
 
 const app = spawn(exe, [], {
   env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
-  stdio: 'ignore',
+  stdio: ['ignore', 'pipe', 'pipe'],
 });
+let appLog = '';
+let exited = null;
+app.stdout.on('data', (d) => (appLog += d));
+app.stderr.on('data', (d) => (appLog += d));
+app.on('exit', (code) => (exited = code));
 let failed = 0;
 try {
-  const c = await connect(port, (t) => t.type === 'page' && t.title === 'Mimik');
+  // The main window's page (the overlay is overlay.html). A fresh machine can take a while to start WebView2.
+  const c = await connect(
+    port,
+    (t) => t.type === 'page' && !t.url.includes('overlay') && (t.url.includes('tauri.localhost') || t.url.startsWith('tauri:')),
+    180,
+  );
   for (const f of files) {
     // Tauri rewrites HTML (CSP), so HTML files are expected to differ.
     if (f.endsWith('.html')) continue;
@@ -47,6 +57,14 @@ try {
 } catch (e) {
   failed = 1;
   console.error(e);
+  console.error(`app exited: ${exited === null ? 'no (still running)' : exited}`);
+  try {
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    console.error('debug targets:', JSON.stringify(targets.map((t) => ({ type: t.type, url: t.url, title: t.title }))));
+  } catch {
+    console.error('debug port not reachable: WebView2 did not start (runtime missing?)');
+  }
+  if (appLog) console.error(`app output:\n${appLog.slice(-2000)}`);
 } finally {
   app.kill();
 }

@@ -1,8 +1,8 @@
 // Minimal Chrome DevTools Protocol client (Node 22+ global WebSocket).
 // Works with Chrome and with WebView2 started with --remote-debugging-port.
-export async function connect(port, match = (t) => t.type === 'page') {
+export async function connect(port, match = (t) => t.type === 'page', tries = 60) {
   let page;
-  for (let i = 0; i < 60 && !page; i++) {
+  for (let i = 0; i < tries && !page; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       page = list.find(match);
