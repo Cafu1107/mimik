@@ -8,11 +8,11 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Windows için indir" src="https://img.shields.io/badge/Windows%20i%C3%A7in%20indir-Mimik%20kurulum-c6f135?style=for-the-badge&logo=windows&logoColor=14170a&labelColor=14170a"></a>
+  <a href="https://github.com/Cafu1107/mimik/releases/latest"><img alt="Windows için indir" src="https://img.shields.io/badge/Windows%20i%C3%A7in%20indir-Mimik%20kurulum-c6f135?style=for-the-badge&logo=windows&logoColor=14170a&labelColor=14170a"></a>
 </p>
 
 <p align="center">
-  <a href="../../actions/workflows/ci.yml"><img alt="CI" src="../../actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/Cafu1107/mimik/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Cafu1107/mimik/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lisans: MIT" src="https://img.shields.io/badge/lisans-MIT-14170a">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
   <img alt="MediaPipe" src="https://img.shields.io/badge/AI-MediaPipe%20(cihazda)-0097A7">
@@ -62,7 +62,7 @@ ALS, SMA, omurilik yaralanması, serebral palsi ya da inme sonrası pek çok ins
 
 ## Hızlı başlangıç
 
-1. [Son sürümden](../../releases/latest) `Mimik_x64-setup.exe` dosyasını indirip kur (yönetici izni gerekmez).
+1. [Son sürümden](https://github.com/Cafu1107/mimik/releases/latest) `Mimik_x64-setup.exe` dosyasını indirip kur (yönetici izni gerekmez).
 2. Mimik'i aç ve **Kamerayı aç ve başla**'ya tıkla.
 3. **Kurulum** ekranında baş aralığını ölç, ardından mimik taramasını yap. Sonra **Kontrolü başlat**.
 
