@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Backups: Settings > Data can save your settings and eye training to a file and load them back, so a reinstall or a new Windows account does not mean calibrating again. Loaded files are checked like saved settings; this computer's camera and language are kept.
+- CI and release workflows pin every action to a commit; CI runs with a read-only token. Dependabot proposes monthly updates (MediaPipe stays a manual update because it changes tracking behaviour).
+- New CONTRIBUTING.md, SECURITY.md and two issue forms (bug report, "It is hard for me"), in English and Turkish.
+
 ## 1.3.0 (2026-10-08)
 
 A new eye model built on lessons from open-source eye trackers, and eye training.
