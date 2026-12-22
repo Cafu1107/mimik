@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { controller } from '../../engine/controller';
 import { useT } from '../../i18n';
+import { backupFileName, makeBackup, readBackup } from '../../state/backup';
 import { gazeData } from '../../state/gazeData';
 import { useRuntime } from '../../state/runtime';
-import { useSettings } from '../../state/settings';
+import { snapshot, useSettings } from '../../state/settings';
 import { Segmented, Slider, Switch } from '../kit';
 
 const VERSION = import.meta.env.VITE_APP_VERSION ?? '1.0.0';
@@ -37,6 +38,32 @@ export function SettingsView() {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [confirmReset, setConfirmReset] = useState(false);
   const [gazeCleared, setGazeCleared] = useState(false);
+  const [backupNote, setBackupNote] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const saveBackup = () => {
+    const text = makeBackup(snapshot(useSettings.getState()), gazeData.all(), VERSION);
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = backupFileName();
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setBackupNote(t('settings.backup.saved'));
+  };
+
+  const loadBackup = async (file: File) => {
+    const r = readBackup(await file.text(), snapshot(useSettings.getState()));
+    if (!r.ok) {
+      setBackupNote(t(`settings.backup.${r.error}`));
+      return;
+    }
+    void controller.stopControl();
+    gazeData.reset(r.backup.gaze);
+    s.set(r.backup.settings);
+    setGazeCleared(false);
+    setBackupNote(t('settings.backup.loaded', { n: String(r.backup.gaze.length) }));
+  };
 
   useEffect(() => {
     let alive = true;
@@ -256,6 +283,33 @@ export function SettingsView() {
             </div>
           )}
           {gazeCleared && <span className="field-hint">{t('settings.gazeReset.done')}</span>}
+          <div className="setting">
+            <span className="field-hint">{t('settings.backup.hint')}</span>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-ghost" onClick={saveBackup}>
+                {t('settings.export')}
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
+                {t('settings.import')}
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(e) => {
+                  const f = e.currentTarget.files?.[0];
+                  e.currentTarget.value = '';
+                  if (f) void loadBackup(f);
+                }}
+              />
+            </div>
+            {backupNote && (
+              <span className="field-hint" role="status">
+                {backupNote}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="panel">
