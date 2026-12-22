@@ -154,7 +154,7 @@ npm run tauri build    # installer: src-tauri/target/release/bundle/nsis/
 | `src-tauri/src/keys.rs` | Shortcut parser (tested) |
 | `scripts/e2e/` | End-to-end browser test with a fake camera |
 
-Details (Turkish): [docs/MIMARI.md](docs/MIMARI.md)
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security: [SECURITY.md](SECURITY.md) · Details (Turkish): [docs/MIMARI.md](docs/MIMARI.md)
 </details>
 
 ## Acknowledgements

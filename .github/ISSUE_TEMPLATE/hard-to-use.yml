@@ -1,0 +1,36 @@
+name: It is hard for me / Benim için zor
+description: Mimik works, but something is tiring, slow or impossible for you. / Mimik çalışıyor ama bir şey yorucu, yavaş ya da imkansız.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful report you can send. Carers and therapists are welcome to write on someone's behalf.
+        Gönderebileceğin en faydalı bildirim bu. Bakım veren veya terapistler de birinin adına yazabilir.
+  - type: textarea
+    id: task
+    attributes:
+      label: What were you trying to do? / Ne yapmaya çalışıyordun?
+      placeholder: Open a video and pause it / Bir video açıp durdurmak
+    validations:
+      required: true
+  - type: textarea
+    id: hard
+    attributes:
+      label: What was hard? / Ne zordu?
+    validations:
+      required: true
+  - type: checkboxes
+    id: movement
+    attributes:
+      label: What can you move comfortably? / Rahatça neyi hareket ettirebiliyorsun?
+      options:
+        - label: Head / Baş
+        - label: Eyes / Gözler
+        - label: Eyebrows / Kaşlar
+        - label: Mouth / Ağız
+        - label: Blinking / Göz kırpma
+  - type: textarea
+    id: idea
+    attributes:
+      label: Anything that would help? / Ne yardımcı olurdu?

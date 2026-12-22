@@ -1,0 +1,40 @@
+name: Bug report / Hata bildirimi
+description: Something does not work as it should. / Bir şey olması gerektiği gibi çalışmıyor.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach photos or videos that show a face. A screenshot with "Show camera image" turned off is fine.
+        Lütfen yüz görünen fotoğraf veya video ekleme. "Kamera görüntüsünü göster" kapalıyken alınan ekran görüntüsü olur.
+  - type: input
+    id: version
+    attributes:
+      label: Mimik version / sürüm
+      description: Settings > About / Ayarlar > Hakkında
+      placeholder: '1.3.0'
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Pointer source / İmleç kaynağı
+      options: [Eyes / Gözler, Head / Baş]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? What did you expect? / Ne oldu? Ne bekliyordun?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / Adımlar
+      placeholder: |
+        1.
+        2.
+  - type: input
+    id: setup
+    attributes:
+      label: Windows version, camera, lighting / Windows sürümü, kamera, ışık
+      placeholder: Windows 11, laptop webcam, window behind me

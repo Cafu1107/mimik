@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem / Güvenlik sorunu
+    url: https://github.com/Cafu1107/mimik/security/advisories/new
+    about: Report privately, not in a public issue. / Herkese açık konu yerine gizli bildir.

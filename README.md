@@ -160,7 +160,7 @@ npm run tauri build    # kurulum dosyası: src-tauri/target/release/bundle/nsis/
 | `src-tauri/src/keys.rs` | Kısayol ayrıştırıcı (testli) |
 | `scripts/e2e/` | Sahte kamerayla tarayıcı içinde uçtan uca test |
 
-Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md) · Sunum ve demo senaryosu: [docs/SUNUM.md](docs/SUNUM.md)
+Katkı: [CONTRIBUTING.md](CONTRIBUTING.md) · Güvenlik: [SECURITY.md](SECURITY.md) · Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md) · Sunum ve demo senaryosu: [docs/SUNUM.md](docs/SUNUM.md)
 </details>
 
 ## Teşekkürler
