@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 const host = process.env.TAURI_DEV_HOST;
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version: string };
+const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')) as { version: string };
 
 // https://v2.tauri.app/start/frontend/vite/
 export default defineConfig({
@@ -28,8 +28,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        overlay: resolve(__dirname, 'overlay.html'),
+        main: resolve(import.meta.dirname, 'index.html'),
+        overlay: resolve(import.meta.dirname, 'overlay.html'),
       },
     },
   },
