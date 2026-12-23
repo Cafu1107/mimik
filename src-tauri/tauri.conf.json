@@ -43,7 +43,7 @@
     "category": "Utility",
     "shortDescription": "Use your computer with your face",
     "longDescription": "Mimik lets people who cannot use their hands control the mouse with head movements and facial expressions. On-device AI, fully offline, no data leaves the computer.",
-    "copyright": "Copyright (c) 2026 Cafu1107. MIT License.",
+    "copyright": "Copyright (c) 2026 cankaragoz11. MIT License.",
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
@@ -62,6 +62,6 @@
       }
     },
     "publisher": "Cafu1107",
-    "homepage": "https://github.com/Cafu1107/mimik"
+    "homepage": "https://github.com/cankaragoz11/mimik"
   }
 }

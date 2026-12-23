@@ -8,11 +8,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Cafu1107/mimik/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-Mimik%20installer-c6f135?style=for-the-badge&logo=windows&logoColor=14170a&labelColor=14170a"></a>
+  <a href="https://github.com/cankaragoz11/mimik/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-Mimik%20installer-c6f135?style=for-the-badge&logo=windows&logoColor=14170a&labelColor=14170a"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Cafu1107/mimik/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Cafu1107/mimik/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/cankaragoz11/mimik/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/cankaragoz11/mimik/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-14170a">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
   <img alt="MediaPipe" src="https://img.shields.io/badge/AI-MediaPipe%20(on%20device)-0097A7">
@@ -63,7 +63,7 @@ Many people living with ALS, SMA, spinal cord injury, cerebral palsy or the effe
 
 ## Quick start
 
-1. Download `Mimik_x64-setup.exe` from the [latest release](https://github.com/Cafu1107/mimik/releases/latest) and install it (no admin rights needed).
+1. Download `Mimik_x64-setup.exe` from the [latest release](https://github.com/cankaragoz11/mimik/releases/latest) and install it (no admin rights needed).
 2. Open Mimik and click **Turn on the camera and start**.
 3. On the **Setup** screen, run the eye calibration (or pick **Head** and measure your head range), then run the expression scan. Then click **Start control**.
 
@@ -163,4 +163,4 @@ The eye model builds on ideas from two open-source projects (no code taken): eye
 
 ## License
 
-[MIT](LICENSE) © 2026 Cafu1107. The face model and runtime are Google MediaPipe (Apache 2.0). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE) © 2026 cankaragoz11. The face model and runtime are Google MediaPipe (Apache 2.0). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
