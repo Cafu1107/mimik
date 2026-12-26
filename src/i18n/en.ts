@@ -43,6 +43,10 @@ export const en: Record<Key, string> = {
 
   'camera.loading': 'Loading the AI model',
   'camera.noFace': 'Show your face to the camera',
+  'camera.hint.dark': 'It is dark. Turn on a light in front of you.',
+  'camera.hint.backlight': 'There is a bright light behind you. Turn it off or face it.',
+  'camera.hint.far': 'You are far away. Move a little closer to the camera.',
+  'camera.hint.near': 'You are very close. Move back a little.',
   'camera.retry': 'Try again',
   'camera.error.denied': 'Camera access was denied. Allow desktop apps in Windows Settings > Privacy > Camera.',
   'camera.error.notFound': 'No camera found. Connect a webcam and try again.',

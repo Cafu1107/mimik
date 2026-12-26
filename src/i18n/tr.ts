@@ -41,6 +41,10 @@ export const tr = {
 
   'camera.loading': 'Yapay zekâ modeli yükleniyor',
   'camera.noFace': 'Yüzünü kameraya göster',
+  'camera.hint.dark': 'Ortam karanlık. Önünde bir ışık aç.',
+  'camera.hint.backlight': 'Arkanda parlak bir ışık var. Kapat ya da yüzünü ona dön.',
+  'camera.hint.far': 'Uzaktasın. Kameraya biraz yaklaş.',
+  'camera.hint.near': 'Çok yakınsın. Biraz geri çekil.',
   'camera.retry': 'Tekrar dene',
   'camera.error.denied': 'Kamera izni verilmedi. Windows Ayarları > Gizlilik > Kamera bölümünden masaüstü uygulamalarına izin ver.',
   'camera.error.notFound': 'Kamera bulunamadı. Bir web kamerası bağlayıp tekrar dene.',

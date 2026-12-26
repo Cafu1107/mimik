@@ -822,6 +822,26 @@ select {
   white-space: nowrap;
 }
 
+.stage-hint {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 54px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.stage-hint span {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #ffe9a8;
+  color: #1c1600;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .prompt {
   position: absolute;
   left: 16px;

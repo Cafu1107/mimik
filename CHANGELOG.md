@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The camera view now says what to fix when tracking is about to suffer: the room is dark, there is a window or lamp behind you, or you sit too far from or too close to the camera. The check runs on the device like everything else.
+
 ## 1.4.0 (2026-12-23)
 
 Keep your eye training when you reinstall, and up-to-date tools.
